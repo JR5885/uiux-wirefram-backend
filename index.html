@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOGOSELL 內部電商管理後台｜互動原型</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand: oklch(0.48 0.1054 262); --brand-d: oklch(0.42 0.1 262); --brand-soft: oklch(0.95 0.02 262);
+  --bg:#F5F7FA; --surface:#FFFFFF; --muted: oklch(0.968 0.004 280); --border: oklch(0.93 0.006 280);
+  --text: oklch(0.254 0.033 269); --text-2: oklch(0.42 0.028 269); --text-3: oklch(0.6 0.018 269);
+  --red:#E5484D; --red-soft:#FDECEC; --red-d:#B42318;
+  --green:#16A34A; --green-soft:#E7F6EC;
+  --amber:#B45309; --amber-soft:#FEF3C7;
+  --blue:#2563EB; --blue-soft:#E8F0FE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.app{display:flex;min-height:100vh}
+
+/* ===== Sidebar ===== */
+.side{width:284px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;transition:width .2s;z-index:30}
+.side-head{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
+.side-head b{font-size:16px;font-weight:700;white-space:nowrap}
+.collapse{margin-left:auto;border:0;background:none;padding:6px;border-radius:8px;color:var(--text-2)}
+.collapse:hover{background:var(--muted)}
+nav{flex:1;overflow-y:auto;padding:0 10px 16px}
+.sec{font-size:11.5px;color:var(--text-3);padding:14px 10px 6px;letter-spacing:.06em;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sec::after{content:"";flex:1;height:1px;background:var(--border)}
+.grp-row{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 10px;border-radius:10px;cursor:pointer;color:var(--text-2);position:relative}
+.grp-row:hover{background:var(--muted)}
+.grp.active>.grp-row{color:var(--text);font-weight:500;background:var(--brand-soft)}
+.grp.active>.grp-row::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--brand)}
+.grp-row .ic{flex-shrink:0;width:17px;height:17px}
+.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{transition:transform .2s;color:var(--text-3);flex-shrink:0}
+.grp.open .chev{transform:rotate(90deg)}
+.items{display:none;padding:4px 0 6px 18px}
+.grp.open .items{display:block}
+.it{display:flex;align-items:center;gap:6px;min-height:34px;padding:2px 6px 2px 14px;border-radius:9999px;cursor:pointer;color:var(--text-2);margin-bottom:2px;font-size:13.5px}
+.it:hover{background:var(--muted)}
+.it.on{background:var(--brand);color:#fff;font-weight:500}
+.badge{min-width:20px;height:18px;padding:0 6px;border-radius:99px;font-size:11px;font-weight:600;display:inline-grid;place-items:center;background:var(--red);color:#fff;flex-shrink:0}
+.ctl{display:inline-flex;gap:1px;align-items:center;flex-shrink:0}
+.eb{width:20px;height:20px;border-radius:5px;border:0;background:transparent;display:grid;place-items:center;color:var(--text-3);font-size:12px;line-height:1}
+.eb.mv{visibility:hidden}
+.it:hover .eb.mv,.grp-row:hover .eb.mv{visibility:visible}
+.eb:hover{background:oklch(0.92 0.01 280);color:var(--text)}
+.eb.del:hover{background:var(--red-soft);color:var(--red)}
+.it.on .eb{color:oklch(0.85 0.03 262)}
+.it.on .eb:hover{background:oklch(0.56 0.1 262);color:#fff}
+.removed .nm{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--red)}
+.it.removed{background:transparent!important;color:var(--red)!important}
+.grp.removed .items{opacity:.5}
+.new-tag{font-size:10px;font-weight:700;color:var(--green);background:var(--green-soft);border-radius:4px;padding:1px 5px;flex-shrink:0}
+.it.on .new-tag{background:#fff3;color:#fff}
+.addbox{display:flex;align-items:center;gap:6px;height:32px;margin-top:4px;padding:0 12px;border-radius:9999px;border:1.5px dashed oklch(0.88 0.01 280);color:var(--green)}
+.addbox:focus-within{border-color:var(--green);border-style:solid;background:#fff}
+.addbox input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:12.5px}
+.addbox.grp-add{margin:12px 0 0;height:38px}
+.nm[contenteditable="true"]{outline:1.5px solid var(--brand);border-radius:4px;padding:0 3px;background:#fff;color:var(--text);text-overflow:clip}
+.side.mini{width:66px}
+.side.mini .side-head b,.side.mini .grp-row .nm,.side.mini .chev,.side.mini .items,.side.mini .ctl,.side.mini .addbox,.side.mini .new-tag,.side.mini .sec{display:none!important}
+.side.mini .side-head{flex-direction:column;padding:14px 8px}
+.side.mini .collapse{margin:0}
+.side.mini .grp-row{justify-content:center;padding:0}
+.side.mini .grp-row .badge{position:absolute;top:2px;right:2px;transform:scale(.8)}
+.side.mini .grp.removed{display:none}
+
+/* ===== Top bar ===== */
+main{flex:1;min-width:0}
+.top{height:58px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.96);position:sticky;top:0;z-index:20}
+.crumb{flex:1;font-size:13px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--text);font-weight:500}
+.qs{height:34px;width:220px;border-radius:99px;background:var(--muted);display:flex;align-items:center;gap:6px;padding:0 12px;color:var(--text-3);font-size:12.5px}
+.qs input{border:0;background:transparent;outline:none;flex:1;min-width:0}
+.icon-btn{position:relative;width:34px;height:34px;border-radius:99px;border:0;background:transparent;display:grid;place-items:center;color:var(--text-2)}
+.icon-btn:hover{background:var(--muted)}
+.icon-btn i{position:absolute;top:2px;right:2px;min-width:15px;height:15px;border-radius:99px;background:var(--red);color:#fff;font-size:9.5px;font-style:normal;display:grid;place-items:center;padding:0 3px}
+.role{height:34px;border-radius:99px;border:1px solid var(--border);background:var(--surface);padding:0 10px 0 6px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500}
+.role .av{width:24px;height:24px;font-size:11px}
+.role select{border:0;outline:none;background:transparent;font-weight:500;cursor:pointer}
+.btn{height:34px;padding:0 14px;border-radius:9999px;border:1px solid transparent;background:var(--muted);color:var(--text-2);font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.btn:hover{filter:brightness(.97)}
+.btn.pri{background:var(--brand);color:#fff}
+.btn.line{background:var(--surface);border-color:var(--border);color:var(--text)}
+.btn.danger{background:var(--red-soft);color:var(--red-d)}
+.btn.ok{background:var(--green-soft);color:#15803D}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn .c{background:#fff;color:var(--brand);border-radius:99px;font-size:11.5px;padding:0 7px;line-height:19px}
+
+/* ===== Page ===== */
+.content{padding:20px 24px 70px}
+.ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:16px}
+.ph h1{font-size:20px;font-weight:700}
+.ph p{font-size:12.5px;color:var(--text-2);margin-top:3px}
+.ph .acts{margin-left:auto;display:flex;gap:8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.card-h{display:flex;align-items:center;gap:8px;padding:12px 16px;font-weight:700;font-size:14px;border-bottom:1px solid var(--border)}
+.card-h .more{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--brand);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.kpi .ki{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.kpi small{font-size:12px;color:var(--text-2)}
+.kpi b{display:block;font-size:21px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi em{font-style:normal;font-size:11.5px;color:var(--text-3)}
+.kpi.warn{border-color:#F5C2C3}.kpi.warn b{color:var(--red)}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:12px 12px 10px;font-size:13.5px;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:none;border-top:0;border-left:0;border-right:0}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+.tab .n{font-size:11px;background:var(--muted);color:var(--text-2);padding:0 7px;border-radius:99px;line-height:18px;font-variant-numeric:tabular-nums}
+.tab.on .n{background:var(--brand-soft);color:var(--brand)}
+.tab .n.r{background:var(--red);color:#fff}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{height:34px;padding:0 16px;border-radius:99px;border:0;background:var(--surface);color:var(--text-2);font-weight:500;border:1px solid var(--border)}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.filters{display:flex;gap:8px;padding:12px;flex-wrap:wrap;align-items:center}
+.f-inp{height:34px;min-width:240px;flex:1;border-radius:9px;border:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--text-3);font-size:12.5px;background:#fff}
+.f-inp input{border:0;outline:none;flex:1;min-width:0;background:transparent}
+.f-sel{height:34px;border-radius:9px;border:1px solid var(--border);padding:0 8px;font-size:12.5px;background:#fff;color:var(--text-2)}
+.batchbar{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--brand-soft);border-top:1px solid var(--border);font-size:12.5px}
+.batchbar b{color:var(--brand)}
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;color:var(--text-2);font-weight:500;text-align:left;padding:9px 12px;background:#FAFBFC;border-top:1px solid var(--border);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid #F0F1F4;vertical-align:middle;font-size:13px}
+.tbl tr.clk{cursor:pointer}
+.tbl tr.clk:hover td{background:#F8FAFF}
+.tbl tr.sel td{background:var(--brand-soft)}
+.tbl .r{text-align:right}
+.tbl .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.sub2{display:block;font-size:11.5px;color:var(--text-3);margin-top:1px}
+.tblwrap{overflow-x:auto}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-g{background:var(--green-soft);color:#15803D}.p-a{background:var(--amber-soft);color:var(--amber)}
+.p-b{background:var(--blue-soft);color:var(--blue)}.p-r{background:var(--red-soft);color:var(--red-d)}
+.p-n{background:var(--muted);color:var(--text-2)}
+.tg{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;background:var(--muted);color:var(--text-2);margin:1px 3px 1px 0;white-space:nowrap}
+.pri-h{color:var(--red-d);font-weight:700}.pri-m{color:var(--amber);font-weight:600}.pri-l{color:var(--text-3)}
+.risk{display:inline-grid;place-items:center;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
+.risk.h{background:var(--red);color:#fff}.risk.m{background:var(--amber-soft);color:var(--amber)}.risk.l{background:var(--muted);color:var(--text-2)}
+.warnTxt{color:var(--red-d);font-weight:600}
+.thumb{width:44px;height:44px;border-radius:8px;background:#F2F1EE;display:grid;place-items:center;flex-shrink:0}
+.prodcell{display:flex;gap:10px;align-items:center;min-width:220px}
+.copy{border:0;background:none;color:var(--text-3);font-size:11px;cursor:pointer;padding:0 2px}
+.copy:hover{color:var(--brand)}
+.sw{width:34px;height:20px;border-radius:99px;background:oklch(0.88 0.01 280);position:relative;border:0;flex-shrink:0;transition:.15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:.15s}
+.sw.on{background:var(--brand)}.sw.on::after{left:16px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:12px;color:var(--text-3)}
+.pager .pg{display:flex;gap:4px}.pager .pg span{min-width:26px;height:26px;border-radius:99px;display:grid;place-items:center;background:var(--muted);color:var(--text-2)}
+.pager .pg span.on{background:var(--brand);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.empty{padding:40px;text-align:center;color:var(--text-3)}
+.placeholder{border:1.5px dashed var(--border);border-radius:12px;padding:48px;text-align:center;color:var(--text-3);background:var(--surface)}
+
+/* 總覽 */
+.todo{padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;gap:12px;align-items:center;transition:.15s}
+.todo:hover{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.todo .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;min-width:40px}
+.todo small{display:block;color:var(--text-3);font-size:11.5px}
+.todo .go{margin-left:auto;color:var(--brand);font-size:12.5px}
+.alert{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--border);font-size:13px}
+.alert:first-of-type{border-top:0}
+.alert .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.alert .go{margin-left:auto;color:var(--brand);font-size:12.5px;cursor:pointer}
+
+/* Drawer */
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.28);z-index:60;opacity:0;pointer-events:none;transition:.2s}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:720px;max-width:96vw;background:var(--surface);z-index:61;transform:translateX(102%);transition:.25s;display:flex;flex-direction:column;box-shadow:-12px 0 40px #0002}
+.drawer.on{transform:none}
+.drawer.w760{width:760px}.drawer.w420{width:420px}
+.dw-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.dw-h b{font-size:16px}
+.dw-h .x{margin-left:auto;width:32px;height:32px;border-radius:8px;border:0;background:var(--muted);font-size:15px}
+.dw-b{flex:1;overflow:auto;padding:16px 20px}
+.dw-f{border-top:1px solid var(--border);padding:12px 20px;background:#FCFCFD}
+.sect{margin-bottom:16px}
+.sect h4{font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:12.5px}
+.kv dt{color:var(--text-3)}
+.kv4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kv4 div{background:var(--muted);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--text-3)}
+.kv4 div b{display:block;color:var(--text);font-size:13.5px;margin-top:2px}
+textarea.ta{width:100%;min-height:70px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;resize:vertical;outline:none;font-size:13px}
+textarea.ta:focus{border-color:var(--brand)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:28px;padding:0 12px;border-radius:99px;background:var(--muted);font-size:12px;color:var(--text-2);display:inline-flex;align-items:center;border:0}
+.chip:hover{background:var(--brand-soft);color:var(--brand)}
+/* 對話時間軸 */
+.tl{display:flex;flex-direction:column;gap:10px;background:#FAFBFC;border:1px solid var(--border);border-radius:12px;padding:12px;max-height:440px;overflow:auto}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.msg .bub{background:#fff;border:1px solid var(--border);border-radius:12px 12px 12px 4px;padding:8px 11px;font-size:13px;line-height:1.55}
+.msg time{font-size:10.5px;color:var(--text-3);white-space:nowrap}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .bub{background:var(--brand);color:#fff;border-color:var(--brand);border-radius:12px 12px 4px 12px}
+.msg.ai{align-self:flex-end;flex-direction:row-reverse}
+.msg.ai .bub{background:var(--brand-soft);border-color:oklch(0.88 0.04 262);border-radius:12px 12px 4px 12px}
+.who-tag{font-size:10.5px;font-weight:700;color:var(--brand);display:block;margin-bottom:2px}
+.msg.me .who-tag{color:oklch(0.88 0.03 262)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:11px;flex-shrink:0;color:#fff}
+.av.bot{background:linear-gradient(135deg,oklch(0.55 0.12 262),oklch(0.45 0.13 290))}
+.src{margin-top:6px;border:1px solid oklch(0.88 0.04 262);background:#fff;border-radius:8px;padding:6px 9px;font-size:11px;color:var(--text-2)}
+.src .g{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin-top:3px}
+.src .g span:nth-child(odd){color:var(--text-3)}
+.divider{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--red-d);font-weight:600}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:#F5C2C3}
+.sysline{align-self:center;font-size:11.5px;color:var(--text-3);background:var(--muted);border-radius:99px;padding:2px 10px}
+.handoff{border:1.5px solid #F5C2C3;background:#FFF8F8;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.7}
+.handoff b{color:var(--red-d)}
+.handoff dl{display:grid;grid-template-columns:66px 1fr;gap:2px 8px;margin-top:4px}
+.handoff dt{color:var(--text-3)}
+.note-in{background:#FFFBEB;border:1px dashed #F3D58A;border-radius:10px}
+/* 鑑定抽屜 */
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph-i{aspect-ratio:1;border-radius:8px;background:#F2F1EE;display:grid;place-items:center;font-size:10.5px;color:var(--text-3);position:relative}
+.ph-i span{position:absolute;bottom:3px;left:0;right:0;text-align:center}
+.up{aspect-ratio:1;border-radius:8px;border:1.5px dashed oklch(0.8 0.03 262);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:var(--brand);cursor:pointer;background:#fff;text-align:center;padding:2px}
+.up.done{border-style:solid;background:var(--green-soft);color:#15803D;border-color:#BDE5C8}
+.ck-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
+.ck-row:first-child{border-top:0}
+.ck-row .d{flex:1}
+.tri{display:flex;gap:4px}
+.tri button{height:26px;padding:0 10px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;color:var(--text-2)}
+.tri button.on.y{background:var(--green-soft);color:#15803D;border-color:#BDE5C8}
+.tri button.on.n{background:var(--red-soft);color:var(--red-d);border-color:#F5C2C3}
+.tri button.on.q{background:var(--amber-soft);color:var(--amber);border-color:#F3D58A}
+.verdict{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.verdict label{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;background:#fff}
+.verdict label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+.sla{font-weight:700}.sla.bad{color:var(--red-d)}
+/* 匯入 */
+.steps{display:flex;gap:0;margin-bottom:14px}
+.step{flex:1;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);font-size:13px;color:var(--text-3)}
+.step:first-child{border-radius:12px 0 0 12px}.step:last-child{border-radius:0 12px 12px 0}
+.step+.step{border-left:0}
+.step .sn{width:24px;height:24px;border-radius:50%;background:var(--muted);display:grid;place-items:center;font-weight:700;font-size:12px}
+.step.on{color:var(--brand);font-weight:600}.step.on .sn{background:var(--brand);color:#fff}
+.step.done{color:#15803D}.step.done .sn{background:var(--green);color:#fff}
+.drop{border:2px dashed oklch(0.82 0.04 262);border-radius:12px;padding:28px;text-align:center;color:var(--text-2);background:oklch(0.99 0.005 262);cursor:pointer}
+.drop:hover{background:var(--brand-soft)}
+.radio-row{display:flex;gap:10px;margin-bottom:12px}
+.radio-row label{flex:1;display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;background:#fff}
+.radio-row label small{display:block;color:var(--text-3);font-size:11.5px}
+.radio-row label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat3 div{border-radius:10px;padding:12px 14px;background:var(--muted);font-size:12px;color:var(--text-2)}
+.stat3 b{display:block;font-size:22px;color:var(--text)}
+/* RBAC */
+.rbac td,.rbac th{text-align:center}
+.rbac td:first-child,.rbac th:first-child{text-align:left}
+.cbx{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
+.form-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--border);font-size:13px}
+.form-row:first-of-type{border-top:0}
+.form-row .d{flex:1}.form-row .d small{display:block;color:var(--text-3);font-size:11.5px}
+.form-row input.f{width:110px;height:32px;border:1px solid var(--border);border-radius:8px;padding:0 10px;text-align:right}
+/* Modal */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:440px;background:#fff;border-radius:16px;z-index:70;box-shadow:0 20px 60px #0003;opacity:0;pointer-events:none;transition:.2s}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal .mh{padding:18px 20px 6px;font-weight:700;font-size:16px}
+.modal .mb{padding:6px 20px 14px;font-size:13px;color:var(--text-2);line-height:1.7}
+.modal .mf{padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end}
+.confirm3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.confirm3 div{background:var(--muted);border-radius:10px;padding:10px;text-align:center;font-size:12px}
+.confirm3 b{display:block;font-size:15px;white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums}
+
+
+/* 客服時段 */
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.day{height:34px;min-width:52px;padding:0 12px;border-radius:99px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:13px}
+.day.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.day.rest.on{background:var(--muted);border-color:var(--border);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--text-3)}
+.tm{height:34px;border:1px solid var(--border);border-radius:8px;padding:0 8px;background:#fff}
+.fld{padding:14px 16px;border-top:1px solid var(--border)}
+.fld:first-of-type{border-top:0}
+.fld>label.t{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.fld .hint{font-size:11.5px;color:var(--text-3);margin-top:6px}
+.vars{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vars button{height:26px;padding:0 10px;border-radius:99px;border:1px dashed oklch(0.8 0.04 262);background:var(--brand-soft);color:var(--brand);font-size:12px}
+.cnt{font-size:11.5px;color:var(--text-3);text-align:right;margin-top:4px}
+.cnt.over{color:var(--red-d);font-weight:600}
+.now{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:99px}
+.now.on{background:var(--green-soft);color:#15803D}.now.off{background:var(--muted);color:var(--text-2)}
+.now::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px 16px}
+.week div{border-radius:10px;padding:10px 6px;text-align:center;font-size:12px;background:var(--muted);color:var(--text-3)}
+.week div.w{background:var(--brand-soft);color:var(--brand)}
+.week div b{display:block;font-size:13px;margin-bottom:2px}
+.phone{background:#F3F4F6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.hol{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-top:1px dashed var(--border)}
+.hol:first-child{border-top:0}
+.hol span{flex:1}
+
+
+/* 子頁面 */
+mark.hit{background:#FDE2E2;color:#B42318;font-weight:600;border-radius:4px;padding:0 3px}
+.doc{position:relative;border-radius:12px;height:150px;border:1px solid var(--border);overflow:hidden;display:flex;gap:12px;padding:16px;cursor:zoom-in}
+.doc>span{position:absolute;bottom:6px;right:10px;font-size:11px;color:var(--text-3)}
+.doc-ph{width:64px;height:80px;border-radius:8px;background:#C8D2E4;flex-shrink:0}
+.doc-l{flex:1;display:flex;flex-direction:column;gap:10px;padding-top:6px}.doc-l i{display:block;height:9px;border-radius:4px;background:#C8D2E4}
+.mini-doc{display:inline-grid;place-items:center;width:58px;height:40px;border-radius:6px;background:#E8EEF8;font-size:10.5px;color:var(--text-2);cursor:zoom-in;border:1px solid var(--border);transition:.15s}
+.mini-doc:hover,.mini-doc.zoom:hover{transform:scale(1.6);box-shadow:0 6px 18px #0002;position:relative;z-index:3}
+.lnk{color:var(--brand);cursor:pointer;text-decoration:none}.lnk:hover{text-decoration:underline}
+tr.hot td{background:#FFF6F6}
+tr.hot td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.bigbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bigbtns .btn{height:46px;justify-content:center;font-size:14px}
+.calc{background:var(--muted);border-radius:10px;padding:4px 12px 10px;margin-top:8px}
+.prog{display:flex;gap:6px}.prog div{flex:1;font-size:11.5px;color:var(--text-3);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.prog span{width:26px;height:26px;border-radius:50%;background:var(--muted);display:grid;place-items:center;font-weight:700;font-size:12px}
+.prog .on{color:var(--brand);font-weight:600}.prog .on span{background:var(--brand);color:#fff}.prog .done span{background:var(--green);color:#fff}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%}.lamp.sm{width:8px;height:8px;vertical-align:0}
+.lamp.r{background:var(--red);box-shadow:0 0 0 4px #FDE2E2}.lamp.g{background:var(--green);box-shadow:0 0 0 4px #DCFCE7}
+.lamp.sm.r,.lamp.sm.g{box-shadow:none}
+.cd b{font-size:14px}
+.cd.blink b{color:var(--red-d);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.batchbar.lit{background:oklch(0.92 0.04 262)}
+.rchip{cursor:pointer}.rchip:has(input:checked){background:var(--brand-soft);color:var(--brand);font-weight:600}
+
+
+/* 新模組 */
+.sbar{width:90px;height:7px;border-radius:99px;background:var(--muted);overflow:hidden;display:inline-block}.sbar i{display:block;height:100%;border-radius:99px}
+.flow-bar{display:flex;align-items:stretch;gap:4px;margin-bottom:14px;overflow-x:auto}
+.flow-bar .fb{flex:1;min-width:96px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;font-size:12px;color:var(--text-2)}
+.flow-bar .fb b{display:block;font-size:20px;color:var(--text)}
+.flow-bar .fb em{display:block;font-style:normal;font-size:10.5px;color:var(--red-d);margin-top:2px}
+.flow-bar .fb.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+.flow-bar i{align-self:center;color:var(--text-3);font-style:normal}
+.vflow{display:flex;flex-direction:column;gap:0}
+.vflow>div{display:flex;gap:10px;align-items:flex-start;padding:6px 0;position:relative;color:var(--text-3)}
+.vflow>div:not(:last-child)::after{content:"";position:absolute;left:12px;top:32px;bottom:-6px;width:2px;background:var(--border)}
+.vflow span{width:26px;height:26px;border-radius:50%;background:var(--muted);display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0;z-index:1}
+.vflow small{display:block;font-size:11.5px}
+.vflow .done{color:var(--text)}.vflow .done span{background:var(--green);color:#fff}
+.vflow .on{color:var(--brand)}.vflow .on span{background:var(--brand);color:#fff}
+.bn{width:96px;height:44px;border-radius:8px;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.chart{display:flex;align-items:flex-end;gap:8px;padding:18px 16px 12px;height:220px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--text-3)}
+.chart .col i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,oklch(0.58 0.11 262),var(--brand))}
+.chart .v{color:var(--text-2);font-size:10.5px}
+
+/* 協作：區塊刪除／新增 */
+[data-block]{position:relative}
+.bx{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;border:0;background:oklch(0.85 0.01 280);color:#fff;font-size:11px;font-weight:700;z-index:5;box-shadow:0 0 0 2px var(--bg);display:flex;align-items:center;justify-content:center;opacity:.7}
+.bx:hover{background:var(--red);opacity:1}
+[data-block].removed{opacity:.45;outline:2px solid var(--red);outline-offset:2px;border-radius:12px;background-image:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(229,72,77,.08) 10px 20px)}
+[data-block].removed>.bx{background:var(--green);opacity:1}
+.added-block{border:1.5px dashed var(--green);background:var(--green-soft);border-radius:12px;padding:12px 16px;margin:14px 0;color:#14532D;font-size:13.5px;position:relative}
+.added-block .t{font-weight:700;font-size:11px;color:var(--green);display:block;margin-bottom:2px}
+.page-add{display:flex;gap:8px;margin-top:20px;padding:10px 12px;border:1.5px dashed oklch(0.86 0.01 280);border-radius:12px;align-items:center;color:var(--green);background:var(--surface)}
+.page-add:focus-within{border-color:var(--green);border-style:solid}
+.page-add input{flex:1;border:0;outline:none;background:transparent;font-size:13.5px}
+.sumdw .dw-b{font-size:13.5px;line-height:1.8}
+.sumdw h4{font-size:13px;margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.sumdw h4 i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sumdw li{margin-left:18px;color:var(--text-2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;transition:.2s;z-index:90;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="side-head"><span class="logo">秒</span><b>管理後台</b>
+      <button class="collapse" id="collapse" title="收合／展開選單"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+    <nav id="nav"></nav>
+  </aside>
+  <main>
+    <div class="top">
+      <div class="crumb" id="crumb"></div>
+      <label class="qs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qs" placeholder="搜尋訂單、會員、SKU…"></label>
+      <button class="icon-btn" id="bell" title="通知中心"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><i>5</i></button>
+      <div class="role"><span class="av" style="background:var(--brand)">管</span><select id="role"></select></div>
+      <button class="btn pri" id="openSum">決議清單 <span class="c" id="cnt">0</span></button>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+<div class="overlay" id="ov"></div>
+<div class="drawer" id="dw"></div>
+<div class="modal" id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   資料區：選單、角色、示範資料（全部為擬真示意資料）
+   ===================================================================== */
+const ICON={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ headset:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ scale:'<path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+ dot:'<circle cx="12" cy="12" r="4"/>'
+};
+/* p＝頁面，t＝頁內分頁 */
+const DEFAULT=[
+ {sec:'每日作業'},
+ {name:'總覽',icon:'grid',items:[{n:'總覽',p:'dash'}]},
+ {name:'會員資料模組',icon:'users',b:5,items:[{n:'實名認證 KYC',p:'kyc'},{n:'賣家認證',p:'seller'},{n:'所有用戶資料',p:'mem',t:'members'}]},
+ {name:'信用風控模組',icon:'shield',b:6,items:[{n:'異常行為監控',p:'risk'},{n:'跳單訊息攔截',p:'msgmod'},{n:'信用管理',p:'credit'},{n:'檢舉中心',p:'report'}]},
+ {name:'訂單系統',icon:'scale',b:8,items:[{n:'交易訂單模組',p:'trade'},{n:'倉儲物流模組',p:'wh'},{n:'鑑定品檢模組',p:'orders'}]},
+ {name:'客服模組',icon:'headset',b:4,items:[{n:'客服回復模組',p:'cs'},{n:'爭議仲裁中心',p:'arb'},{n:'客服時段與離線回覆',p:'cshours'},{n:'AI 客服設定',p:'csai'}]},
+ {sec:'營運管理'},
+ {name:'官方商城',icon:'bag',b:3,items:[{n:'官方上架模組',p:'official'},{n:'委託寄賣',p:'consign'},{n:'海外採購',p:'overseas'},{n:'拍賣管理',p:'auction'},{n:'商品管理模組',p:'prod',t:'list'}]},
+ {name:'行銷流量模組',icon:'chart',items:[{n:'官方媒體輪播',p:'banner'},{n:'行銷與活動',p:'mem',t:'mkt'},{n:'數據看板',p:'databoard'}]},
+ {name:'財務模組',icon:'card',b:5,items:[{n:'價金託管與清分',p:'fin'},{n:'金流對帳',p:'recon'},{n:'提領撥款',p:'withdraw'},{n:'違約與賠償帳務',p:'comp'},{n:'稅務與發票管理',p:'tax'},{n:'財務報表',p:'finrep'}]},
+ {sec:'系統（最高權限）'},
+ {name:'系統設定',icon:'gear',b:6,items:[{n:'角色與權限',p:'sys',t:'rbac'},{n:'業務規則與 SLA',p:'sys',t:'rules'},{n:'操作紀錄',p:'sys',t:'audit'}]}
+];
+const ROLES={
+ '最高權限管理員':null,
+ '客服專員':['總覽','客服模組','訂單系統','會員資料模組'],
+ '鑑定師':['總覽','訂單系統','客服模組'],
+ '財務專員':['總覽','財務模組','訂單系統']
+};
+const TICKETS=[
+ {id:'T-20261128-031',ord:'OD202611101',sku:'JK-BG-0912',who:'買家',name:'林小姐',lv:'VIP',sum:'想議價並保留到週末',tags:['議價','AI 轉接'],pri:'高',owner:'客服 A',upd:'10:41',st:'待首次回覆',ai:true},
+ {id:'T-20261128-030',ord:'OD202611087',sku:'JK-WT-0456',who:'買家',name:'王先生',lv:'一般',sum:'收到的錶與照片不符，懷疑非原裝錶帶',tags:['鑑定爭議'],pri:'高',owner:'未指派',upd:'10:39',st:'爭議升級中'},
+ {id:'T-20261128-029',ord:'—',sku:'—',who:'賣家',name:'名品小舖',lv:'金卡',sum:'上週成交款項何時撥款',tags:['帳號／金流'],pri:'中',owner:'客服 B',upd:'10:20',st:'處理中'},
+ {id:'T-20261128-028',ord:'OD202611075',sku:'JK-BG-0877',who:'買家',name:'李先生',lv:'一般',sum:'物流 3 天未更新',tags:['物流'],pri:'中',owner:'客服 A',upd:'09:58',st:'待買賣家回覆'},
+ {id:'T-20261128-027',ord:'OD202611060',sku:'JK-AC-0233',who:'買家',name:'張小姐',lv:'銀卡',sum:'申請退款：尺寸不合',tags:['退款'],pri:'中',owner:'客服 B',upd:'09:30',st:'處理中'},
+ {id:'T-20261128-026',ord:'—',sku:'JK-BG-0877',who:'買家',name:'陳小姐',lv:'一般',sum:'詢問是否附鑑定證書',tags:['鑑定'],pri:'低',owner:'AI 小幫手',upd:'09:05',st:'待首次回覆'},
+ {id:'T-20261127-019',ord:'OD202611041',sku:'JK-WL-0311',who:'賣家',name:'吳先生',lv:'一般',sum:'想調降售價',tags:['商品'],pri:'低',owner:'客服 A',upd:'昨天',st:'已結案'},
+ {id:'T-20261127-015',ord:'OD202611033',sku:'JK-JW-0188',who:'買家',name:'黃小姐',lv:'VIP',sum:'鑑定結果有疑慮',tags:['鑑定爭議'],pri:'高',owner:'客服 C',upd:'昨天',st:'待首次回覆'}
+];
+const CS_TABS=['全部','待首次回覆','處理中','待買賣家回覆','爭議升級中','已結案'];
+const RISKS=[
+ {id:'R-1128-012',lv:'高',rule:'高單價新帳號',detail:'註冊 2 天，首單 NT$ 420,399',obj:'會員 0209 / OD202611099',score:86,st:'待審核',who:'風控 A',hits:[['帳號年齡','2 天','門檻 < 7 天'],['單筆金額','NT$ 420,399','門檻 > NT$ 100,000'],['付款方式','超商代碼','高風險通道']]},
+ {id:'R-1128-011',lv:'高',rule:'同 IP/裝置多帳號',detail:'同一裝置登入 3 個帳號',obj:'會員 0331、0332、0335',score:92,st:'高風險警示',who:'未指派',hits:[['同裝置帳號數','3','門檻 ≥ 3'],['同 IP 帳號數','5','門檻 ≥ 3'],['共同收件地址','2 組','—']]},
+ {id:'R-1128-010',lv:'中',rule:'疑似仿冒/違禁關鍵字',detail:'商品描述含「1:1」「原單」',obj:'商品 JK-P-1182',score:71,st:'待審核',who:'風控 B',hits:[['命中關鍵字','1:1、原單','仿冒字庫'],['照片 AI 比對','相似度 62%','低於正品基準']]},
+ {id:'R-1127-009',lv:'中',rule:'異常高頻取消/退貨',detail:'30 天取消 5 次',obj:'會員 0118',score:64,st:'待補件',who:'風控 A',hits:[['30 天取消','5 次','門檻 ≥ 4'],['退貨率','38%','門檻 > 20%']]},
+ {id:'R-1127-008',lv:'低',rule:'金流異常',detail:'同卡 10 分鐘內失敗 4 次',obj:'OD202611072',score:45,st:'已放行',who:'風控 B',hits:[['刷卡失敗','4 次 / 10 分鐘','門檻 ≥ 3']]},
+ {id:'R-1126-007',lv:'高',rule:'疑似仿冒/違禁關鍵字',detail:'上架象牙製品',obj:'商品 JK-P-1103',score:95,st:'已攔截／凍結',who:'風控 A',hits:[['違禁品類','象牙','法規禁售']]}
+];
+const RISK_TABS=['待審核','高風險警示','待補件','已放行','已攔截／凍結'];
+const ORDERS=[
+ {no:'AU-1128-0107',ord:'OD202611101',t:'11/28 09:12',k:'bag',c:'#26272B',brand:'Chanel',name:'Classic Flap 中號 荔枝皮',sku:'JK-BG-0912',buyer:'林小姐',bTip:'VIP',seller:'名品小舖',sTip:'退貨率 2%',amt:185000,pay:'信用卡',st:'鑑定作業中',stay:6,sla:48,lin:'黑貓 9021-3345',lout:'—',ap:'鑑定師 周',cond:'A 級（近全新）'},
+ {no:'AU-1128-0106',ord:'OD202611099',t:'11/28 08:40',k:'watch',c:'#1F6F4A',brand:'Rolex',name:'Submariner 綠水鬼 126610LV',sku:'JK-WT-0456',buyer:'會員 0209',bTip:'⚠ 新帳號',seller:'錶藏',sTip:'退貨率 1%',amt:420399,pay:'超商代碼',st:'待開箱入庫',stay:26,sla:24,lin:'新竹 6610-2231',lout:'—',ap:'未指派',cond:'AB 級'},
+ {no:'AU-1127-0101',ord:'OD202611087',t:'11/27 15:02',k:'bag',c:'#A0652E',brand:'Hermès',name:'Birkin 30 金棕 Togo',sku:'JK-BG-0711',buyer:'王先生',bTip:'',seller:'Lux 選物',sTip:'退貨率 12%',amt:680000,pay:'銀行轉帳',st:'待買家確認瑕疵',stay:50,sla:48,lin:'黑貓 9011-2210',lout:'—',ap:'鑑定師 林',cond:'A 級'},
+ {no:'AU-1127-0098',ord:'OD202611075',t:'11/27 11:20',k:'wallet',c:'#6B4A2B',brand:'Louis Vuitton',name:'Monogram 拉鍊長夾',sku:'JK-WL-0311',buyer:'李先生',bTip:'',seller:'個人賣家 0441',sTip:'退貨率 0%',amt:18500,pay:'信用卡',st:'鑑定通過待出貨',stay:3,sla:24,lin:'7-11 交貨便',lout:'待建立',ap:'鑑定師 周',cond:'B 級'},
+ {no:'AU-1127-0095',ord:'OD202611072',t:'11/27 10:05',k:'bag',c:'#2F3B2F',brand:'Gucci',name:'GG Marmont 鏈帶包',sku:'JK-BG-0655',buyer:'張小姐',bTip:'',seller:'個人賣家 0388',sTip:'退貨率 5%',amt:32000,pay:'信用卡',st:'待賣家寄件',stay:30,sla:72,lin:'—',lout:'—',ap:'—',cond:'B 級'},
+ {no:'AU-1126-0090',ord:'OD202611060',t:'11/26 16:44',k:'ring',c:'#C98F6B',brand:'Cartier',name:'Love 手環 18K 玫瑰金',sku:'JK-JW-0188',buyer:'黃小姐',bTip:'VIP',seller:'個人賣家 0102',sTip:'退貨率 0%',amt:210000,pay:'信用卡',st:'鑑定不通過退回',stay:0,sla:48,lin:'黑貓 9001-7782',lout:'黑貓 9001-8810',ap:'鑑定師 林',cond:'—'},
+ {no:'AU-1126-0088',ord:'OD202611055',t:'11/26 13:10',k:'bag',c:'#202A44',brand:'Dior',name:'Lady Dior 中號 藤格紋',sku:'JK-BG-0620',buyer:'陳小姐',bTip:'',seller:'名品小舖',sTip:'退貨率 2%',amt:145000,pay:'信用卡分期',st:'鑑定作業中',stay:49,sla:48,lin:'黑貓 9031-2290',lout:'—',ap:'鑑定師 周',cond:'A 級'}
+];
+const ORD_TABS=['全部','待賣家寄件','待開箱入庫','鑑定作業中','待買家確認瑕疵','鑑定通過待出貨','鑑定不通過退回'];
+const mkSet=(no,ord,seller,acct,paid,recon,pay,batch='')=>{const fee=Math.round(paid*0.1),auth=399;return {no,ord,seller,acct,paid,fee,auth,net:paid-fee-auth,recon,pay,batch};};
+const SETTLES=[
+ mkSet('ST-2611-0412','OD202611041','名品小舖','台新 ***-****-1234',185000,'已平帳','可撥款'),
+ mkSet('ST-2611-0413','OD202611043','錶藏','國泰 ***-****-8890',320000,'已平帳','可撥款'),
+ mkSet('ST-2611-0415','OD202611048','個人賣家 0441','中信 ***-****-5521',18500,'已平帳','可撥款'),
+ mkSet('ST-2611-0416','OD202611050','Lux 選物','玉山 ***-****-0098',96000,'待對帳','待對帳'),
+ mkSet('ST-2611-0417','OD202611052','個人賣家 0388','郵局 ***-****-7731',32000,'差異待查','對帳差異'),
+ mkSet('ST-2611-0408','OD202611033','個人賣家 0102','台新 ***-****-4410',210000,'已平帳','凍結中'),
+ mkSet('ST-2611-0401','OD202611021','名品小舖','台新 ***-****-1234',75000,'已平帳','撥款處理中','PB-20261127-01'),
+ mkSet('ST-2611-0390','OD202611009','錶藏','國泰 ***-****-8890',268000,'已平帳','已撥款','PB-20261125-01')
+];
+const FIN_TABS=['待對帳','可撥款','撥款處理中','已撥款','凍結中','對帳差異'];
+const PRODUCTS=[
+ {k:'bag',c:'#26272B',name:'Chanel Classic Flap 中號',sku:'JK-BG-0912',brand:'Chanel',cat:'包款',price:185000,floor:176000,stock:1,on:true,src:'賣家上架',erp:'已同步'},
+ {k:'watch',c:'#1F6F4A',name:'Rolex Submariner 126610LV',sku:'JK-WT-0456',brand:'Rolex',cat:'腕錶',price:420399,floor:400000,stock:1,on:true,src:'內部匯入',erp:'已同步'},
+ {k:'bag',c:'#A0652E',name:'Hermès Birkin 30 金棕',sku:'JK-BG-0711',brand:'Hermès',cat:'包款',price:680000,floor:650000,stock:1,on:true,src:'內部匯入',erp:'同步失敗'},
+ {k:'wallet',c:'#6B4A2B',name:'LV Monogram 拉鍊長夾',sku:'JK-WL-0311',brand:'Louis Vuitton',cat:'皮夾',price:18500,floor:16000,stock:1,on:true,src:'賣家上架',erp:'已同步'},
+ {k:'ring',c:'#C98F6B',name:'Cartier Love 手環 玫瑰金',sku:'JK-JW-0188',brand:'Cartier',cat:'珠寶',price:210000,floor:198000,stock:0,on:false,src:'賣家上架',erp:'已同步'},
+ {k:'bag',c:'#202A44',name:'Dior Lady Dior 中號',sku:'JK-BG-0620',brand:'Dior',cat:'包款',price:145000,floor:138000,stock:1,on:true,src:'內部匯入',erp:'同步中'}
+];
+const IMPORT_ERR=[[12,'JK-BG-1021','品牌','「Chanle」不在品牌庫，是否為 Chanel？'],[27,'JK-WT-1033','售價','售價低於底價'],[41,'—','SKU','必填欄位空白'],[58,'JK-BG-0912','SKU','與既有商品重複（僅新增模式將略過）'],[73,'JK-JW-1040','成色','「S+」不是有效成色代碼（S/A/AB/B/C）']];
+const MEMBERS=[
+ {id:'M-0042',name:'林小姐',phone:'0912-***-678',lv:'VIP',role:'買家',st:'正常',reg:'2024/03/12',orders:12,amt:1280000,pass:'100%',ret:'0%'},
+ {id:'M-0209',name:'會員 0209',phone:'0955-***-210',lv:'一般',role:'買家',st:'觀察中',reg:'2026/11/26',orders:1,amt:420399,pass:'—',ret:'—'},
+ {id:'S-0011',name:'名品小舖',phone:'04-****-6688',lv:'金卡',role:'賣家',st:'正常',reg:'2023/08/02',orders:186,amt:15620000,pass:'98%',ret:'2%'},
+ {id:'S-0102',name:'個人賣家 0102',phone:'0933-***-102',lv:'一般',role:'雙重',st:'觀察中',reg:'2025/06/18',orders:9,amt:640000,pass:'67%',ret:'11%'},
+ {id:'M-0331',name:'會員 0331',phone:'0970-***-331',lv:'一般',role:'買家',st:'停權',reg:'2026/11/20',orders:0,amt:0,pass:'—',ret:'—'},
+ {id:'S-0024',name:'錶藏',phone:'02-****-3300',lv:'金卡',role:'賣家',st:'正常',reg:'2023/11/09',orders:74,amt:21800000,pass:'100%',ret:'1%'}
+];
+const CAMPAIGNS=[
+ {name:'週年慶 鑑定費全免',type:'鑑定費減免',period:'11/25–12/08',scope:'全站包款',limit:'不限',get:1240,use:386,gmv:18620000,on:true},
+ {name:'VIP 專屬 95 折券',type:'優惠券',period:'11/01–11/30',scope:'VIP 會員',limit:'每人 1 張',get:520,use:211,gmv:9830000,on:true},
+ {name:'腕錶免運活動',type:'免運',period:'11/15–12/15',scope:'腕錶分類',limit:'不限',get:0,use:64,gmv:7420000,on:true},
+ {name:'首頁 Banner：冬季精選',type:'Banner 排程',period:'12/01–12/31',scope:'首頁第一屏',limit:'—',get:0,use:0,gmv:0,on:false}
+];
+const RB_ROLES=['營運','客服','鑑定師','財務','管理員'];
+const RB_MODS=['總覽','會員資料模組','信用風控模組','訂單系統','客服模組','官方商城','行銷流量模組','財務模組','系統設定'];
+const RB_PERMS=['檢視','新增','編輯','匯出','審核/撥款','個資明碼'];
+const RB={};
+(()=>{const P=(s)=>s.split('').map(x=>x==='1');
+ const preset={
+  '營運':['111100','101000','100000','110000','000000','111100','111100','100000','000000'],
+  '客服':['100000','101000','100000','101000','111110','100000','000000','000000','000000'],
+  '鑑定師':['100000','000000','000000','101110','100000','100000','000000','000000','000000'],
+  '財務':['100000','100100','100000','100100','000000','000000','000000','111111','000000'],
+  '管理員':['111111','111111','111111','111111','111111','111111','111111','111111','111111']};
+ RB_ROLES.forEach(r=>{RB[r]={};RB_MODS.forEach((m,i)=>RB[r][m]=P(preset[r][i]));});})();
+const AUDIT_SEED=[
+ ['2026/11/28 10:44','鑑定師 周','訂單系統','鑑定判定','AU-1127-0101','鑑定作業中 → 待買家確認瑕疵','內裡有未揭露刮痕'],
+ ['2026/11/28 10:12','財務 陳','財務模組','凍結撥款','ST-2611-0408','可撥款 → 凍結中','鑑定不通過，待退款'],
+ ['2026/11/28 09:50','風控 A','信用風控模組','凍結帳號','會員 0331','正常 → 停權','同裝置多帳號'],
+ ['2026/11/28 09:31','營運 王','官方商城','改價','JK-BG-0912','NT$ 188,000 → NT$ 185,000','賣家申請調降'],
+ ['2026/11/27 18:05','管理員','系統設定','權限變更','角色：客服','訂單與鑑定 +匯出','客服需匯出物流單'],
+ ['2026/11/27 16:20','財務 陳','財務模組','產生轉帳檔','PB-20261127-01','—','1 筆 / NT$ 67,101'],
+ ['2026/11/27 11:02','營運 王','官方商城','批量匯入','IMP-1127-03','—','新增 48 筆、失敗 2 筆']
+];
+
+/* =====================================================================
+   狀態
+   ===================================================================== */
+const KEY='gogosell-proto-v4';
+let uid=1;
+const fresh=()=>DEFAULT.map(g=>g.sec?{id:'s'+(uid++),sec:g.sec}:({id:'g'+(uid++),name:g.name,orig:g.name,icon:g.icon,b:g.b||0,open:false,removed:false,added:false,
+  items:g.items.map(i=>({id:'i'+(uid++),name:i.n,orig:i.n,p:i.p,t:i.t||'',removed:false,added:false}))}));
+const baseOrder=JSON.stringify(fresh().map(g=>g.sec?'#':[g.orig,g.items.map(i=>i.orig)]));
+let S={groups:fresh(),blocks:{},addedBlocks:[],cur:null,mini:false,role:'最高權限管理員'};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.groups){S=v;uid=Date.now();}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({groups:S.groups,blocks:S.blocks,addedBlocks:S.addedBlocks,cur:S.cur,mini:S.mini,role:S.role}))}catch(e){}};
+/* 不存檔的頁面狀態 */
+const V={csTab:'全部',riskTab:'待審核',ordTab:'全部',finTab:'可撥款',sel:new Set(),imp:0,impMode:'new',sysTab:'rbac',rbRole:'客服',audit:AUDIT_SEED.map(a=>a.slice()),auditQ:'',
+ hours:{work:[1,2,3,4,5],start:'10:00',end:'19:00',lunch:false,lunchS:'12:30',lunchE:'13:30',holidays:[['2026/12/25','行憲紀念日'],['2027/01/01','元旦'],['2027/02/05','春節（至 02/10）']],msg:'{客人}您好，客服服務時間為{服務時間}，目前為非服務時段。我們會在{下次上線}盡快回覆您。急件請先在訂單頁留言，謝謝！',freq:'12',autoAns:true,aiOff:true}};
+if(!S.cur){const g=S.groups.find(x=>x.name==='總覽');S.cur={g:g.id,i:g.items[0].id};}
+
+/* =====================================================================
+   小工具
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'NT$ '+Number(n).toLocaleString('en-US');
+const svg=(p,w=17)=>`<svg class="ic" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const chev='<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+function thumb(k,c,s=44){
+  const d={bag:`<path d="M22 18c0-7 4-11 10-11s10 4 10 11" stroke="#9A8F7A" stroke-width="2.5" fill="none"/><rect x="10" y="18" width="44" height="32" rx="5" fill="${c}"/><rect x="28" y="28" width="8" height="6" rx="1.5" fill="#D8C49A"/>`,
+   watch:`<rect x="24" y="2" width="16" height="12" rx="2" fill="#9AA0A6"/><rect x="24" y="42" width="16" height="12" rx="2" fill="#9AA0A6"/><circle cx="32" cy="28" r="16" fill="#C9CDD2"/><circle cx="32" cy="28" r="12" fill="${c}"/><path d="M32 28V20M32 28l5 3" stroke="#fff" stroke-width="2"/>`,
+   wallet:`<rect x="8" y="16" width="48" height="28" rx="4" fill="${c}"/><rect x="40" y="26" width="16" height="8" rx="2" fill="#D8C49A"/>`,
+   ring:`<ellipse cx="32" cy="30" rx="20" ry="16" fill="none" stroke="${c}" stroke-width="7"/><circle cx="32" cy="14" r="2.5" fill="#fff"/>`}[k];
+  return `<span class="thumb" style="width:${s}px;height:${s}px"><svg width="${s*.75}" height="${s*.66}" viewBox="0 0 64 56">${d}</svg></span>`;
+}
+const pillOf=st=>{
+  const m={'已平帳':'g','已撥款':'g','已放行':'g','鑑定通過待出貨':'g','已結案':'n','正常':'g','上架':'g',
+   '可撥款':'b','待開箱入庫':'b','處理中':'b','撥款處理中':'b','待審核':'a','待對帳':'a','鑑定作業中':'a','待買家確認瑕疵':'a','待買賣家回覆':'a','待補件':'a','待首次回覆':'a','觀察中':'a','同步中':'a',
+   '差異待查':'r','對帳差異':'r','凍結中':'r','鑑定不通過退回':'r','爭議升級中':'r','高風險警示':'r','已攔截／凍結':'r','停權':'r','同步失敗':'r','待賣家寄件':'n','已同步':'g'};
+  return `<span class="pill p-${m[st]||'n'}">${esc(st)}</span>`;
+};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function audit(mod,act,target,diff,reason){V.audit.unshift([nowStr(),S.role,mod,act,target,diff,reason||'—']);}
+const findG=id=>S.groups.find(g=>g.id===id);
+const findI=id=>{for(const g of S.groups){if(g.sec)continue;const i=g.items.find(x=>x.id===id);if(i)return [g,i];}return [];};
+const solo=g=>S.groups.forEach(x=>{if(!x.sec)x.open=x.id===g.id;});
+const allowed=g=>{const r=ROLES[S.role];return !r||r.includes(g.orig)||g.added;};
+function goPage(p,t){for(const g of S.groups){if(g.sec)continue;const i=g.items.find(x=>x.p===p&&(!t||x.t===t)&&!x.removed);if(i&&allowed(g)){S.cur={g:g.id,i:i.id};solo(g);closeDw();render();window.scrollTo(0,0);return;}}toast('目前角色沒有這個模組的權限');}
+
+/* =====================================================================
+   側欄
+   ===================================================================== */
+const ctl=(k,id,removed)=>`<span class="ctl"><button class="eb mv" data-act="up" data-k="${k}" data-id="${id}" title="上移">↑</button><button class="eb mv" data-act="down" data-k="${k}" data-id="${id}" title="下移">↓</button><button class="eb ${removed?'':'del'}" data-act="toggle" data-k="${k}" data-id="${id}" title="${removed?'還原':'刪除'}">${removed?'↺':'✕'}</button></span>`;
+function renderNav(){
+  let h='',lastSec='';
+  S.groups.forEach(g=>{
+    if(g.sec){lastSec=g.sec;return;}
+    if(!allowed(g))return;
+    if(lastSec){h+=`<div class="sec">${esc(lastSec)}</div>`;lastSec='';}
+    const active=S.cur.g===g.id, single=g.items.length===1&&!g.added&&g.items[0].name===g.name;
+    h+=`<div class="grp ${g.open&&!single?'open':''} ${active?'active':''} ${g.removed?'removed':''}">
+      <div class="grp-row" data-g="${g.id}" title="${esc(g.name)}">${svg(ICON[g.icon]||ICON.dot)}<span class="nm" data-rename="g" data-id="${g.id}">${esc(g.name)}</span>
+      ${g.added?'<span class="new-tag">新增</span>':''}${g.b&&!g.removed?`<span class="badge">${g.b}</span>`:''}${ctl('g',g.id,g.removed)}${single?'<span style="width:14px"></span>':chev}</div>`;
+    if(!single){
+      h+='<div class="items">'+g.items.map(it=>`<div class="it ${S.cur.i===it.id?'on':''} ${it.removed?'removed':''}" data-i="${it.id}"><span class="nm" data-rename="i" data-id="${it.id}">${esc(it.name)}</span>${it.added?'<span class="new-tag">新增</span>':''}${ctl('i',it.id,it.removed)}</div>`).join('')
+        +`<label class="addbox">＋<input data-add="${g.id}" placeholder="輸入新項目，按 Enter"></label></div>`;
+    }
+    h+='</div>';
+  });
+  if(!ROLES[S.role])h+='<label class="addbox grp-add">＋<input id="addGrp" placeholder="輸入新分類，按 Enter"></label>';
+  $('#nav').innerHTML=h;
+  $('#side').classList.toggle('mini',!!S.mini);
+}
+
+/* =====================================================================
+   頁面
+   ===================================================================== */
+const P={};
+const head=(t,d,acts='')=>`<div class="ph"><div><h1>${t}</h1><p>${d}</p></div><div class="acts">${acts}</div></div>`;
+const kpi=(ic,bg,col,label,val,sub,cls='',blk='')=>`<div class="kpi ${cls}" ${blk?`data-block="${blk}"`:''}><span class="ki" style="background:${bg};color:${col}">${svg(ic,20)}</span><div><small>${label}</small><b>${val}</b><em>${sub}</em></div></div>`;
+const tabsHtml=(list,cur,counts,key,redKeys=[])=>`<div class="tabs">${list.map(t=>`<button class="tab ${t===cur?'on':''}" data-tab="${key}" data-v="${t}">${t}<span class="n ${redKeys.includes(t)&&counts[t]?'r':''}">${counts[t]??0}</span></button>`).join('')}</div>`;
+const countBy=(arr,f,list)=>{const c={};list.forEach(t=>c[t]=t==='全部'?arr.length:arr.filter(x=>f(x)===t).length);return c;};
+const I={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',check:'<path d="M20 6 9 17l-5-5"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>'};
+
+/* ---------- 總覽 ---------- */
+P.dash=()=>{
+  const T={
+   '最高權限管理員':[['未回覆客服工單',3,'cs','待首次回覆','red'],['待開箱鑑定包裹',1,'orders','待開箱入庫'],['待財務對帳／撥款',4,'fin','可撥款'],['高風險風控案件',1,'risk','高風險警示','red']],
+   '客服專員':[['待首次回覆工單',3,'cs','待首次回覆','red'],['爭議升級中',1,'cs','爭議升級中','red'],['待買賣家回覆',1,'cs','待買賣家回覆'],['今日已結案',12,'cs','已結案']],
+   '鑑定師':[['待開箱入庫',1,'orders','待開箱入庫','red'],['鑑定作業中',2,'orders','鑑定作業中'],['SLA 即將逾時',2,'orders','鑑定作業中','red'],['待買家確認瑕疵',1,'orders','待買家確認瑕疵']],
+   '財務專員':[['可撥款',3,'fin','可撥款'],['待對帳',1,'fin','待對帳'],['對帳差異',1,'fin','對帳差異','red'],['凍結中',1,'fin','凍結中']]}[S.role];
+  return head(`早安，${esc(S.role)}`,'今天要處理的事都在這裡，點卡片直接進到對應佇列')+
+  `<div class="grid2" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px" data-block="總覽｜跨角色待辦卡片">${T.map(t=>`<div class="todo" data-go="${t[2]}" data-tabset="${t[3]}"><span class="n" style="color:${t[4]?'var(--red)':'var(--text)'}">${t[1]}</span><div><b>${t[0]}</b><small>點擊前往</small></div><span class="go">→</span></div>`).join('')}</div>
+  <div class="kpis" data-block="總覽｜今日核心指標">
+   ${kpi(I.cart,'var(--brand-soft)','var(--brand)','今日新進訂單／進件','18 / 23','較昨日 +12%')}
+   ${kpi(I.check,'var(--green-soft)','var(--green)','鑑定準時完成率（SLA）','94%','目標 ≥ 95%・2 件逾時')}
+   ${kpi(I.chat,'var(--blue-soft)','var(--blue)','客服首次回覆／結案','4 秒 / 3.2 時','AI 自動解決 67%')}
+   ${kpi(I.money,'var(--amber-soft)','var(--amber)','待結算／待撥款總金額',money(SETTLES.filter(s=>['可撥款','待對帳'].includes(s.pay)).reduce((a,s)=>a+s.net,0)),'4 筆・3 位賣家')}
+  </div>
+  <div class="grid2">
+   <div class="card" data-block="總覽｜系統與營運異常提醒"><div class="card-h">系統與營運異常提醒</div>
+    <div class="alert"><span class="dot" style="background:var(--red)"></span>ERP 同步失敗 <b>3</b> 筆（Hermès Birkin 30 等）<span class="go" data-go="prod" data-tabset="list">查看 →</span></div>
+    <div class="alert"><span class="dot" style="background:var(--red)"></span>金流對帳差異 <b>1</b> 筆，差額 NT$ 1,200<span class="go" data-go="fin" data-tabset="對帳差異">查看 →</span></div>
+    <div class="alert"><span class="dot" style="background:var(--amber)"></span>超時未處理案件 <b>2</b> 件（鑑定 SLA 48 小時）<span class="go" data-go="orders" data-tabset="鑑定作業中">查看 →</span></div>
+    <div class="alert"><span class="dot" style="background:var(--amber)"></span>待人工退款 <b>0</b> 筆・待付款交易 <b>2</b> 筆<span class="go" data-go="fin" data-tabset="待對帳">查看 →</span></div></div>
+   <div class="card" data-block="總覽｜最近操作紀錄"><div class="card-h">最近操作紀錄<span class="more" data-go="sys" data-tabset="audit">全部紀錄 →</span></div>
+    ${V.audit.slice(0,4).map(a=>`<div class="alert"><span class="dot" style="background:var(--brand)"></span><span><b>${esc(a[1])}</b>・${esc(a[3])}・<span class="tbl mono" style="font-family:ui-monospace,monospace;font-size:12px">${esc(a[4])}</span><span class="sub2">${esc(a[0])}　${esc(a[5])}</span></span></div>`).join('')}</div>
+  </div>`;
+};
+
+/* ---------- 客服中心 ---------- */
+P.cs=()=>{
+  const c=countBy(TICKETS,x=>x.st,CS_TABS);
+  const rows=TICKETS.filter(t=>V.csTab==='全部'||t.st===V.csTab);
+  return head('客服回復模組','AI 先回覆，需要時轉真人；點工單開右側抽屜回覆',`<button class="btn line">匯出</button><button class="btn pri">＋ 建立工單</button>`)+
+  `<div class="kpis" data-block="客服｜指標卡">
+   ${kpi(I.chat,'var(--brand-soft)','var(--brand)','今日進線','128','較昨日 +12%')}
+   ${kpi(I.bolt,'var(--green-soft)','var(--green)','AI 自動解決','86','佔 67%・平均 4 秒回覆')}
+   ${kpi(I.alert,'var(--red-soft)','var(--red)','待首次回覆',c['待首次回覆'],'最久等候 12 分鐘','warn')}
+   ${kpi(I.check,'var(--amber-soft)','var(--amber)','平均結案時效','3.2 小時','滿意度 98%')}</div>
+  <div class="card" data-block="客服｜工單列表">${tabsHtml(CS_TABS,V.csTab,c,'cs',['待首次回覆','爭議升級中'])}
+   <div class="filters"><label class="f-inp">🔍<input placeholder="工單編號、訂單／商品編號、會員帳號…"></label>
+    <select class="f-sel"><option>問題分類：全部</option><option>物流</option><option>鑑定爭議</option><option>退款</option><option>帳號／金流</option></select>
+    <select class="f-sel"><option>指派客服：全部</option><option>客服 A</option><option>客服 B</option><option>AI 小幫手</option><option>未指派</option></select>
+    <select class="f-sel"><option>建立時間：今天</option><option>近 7 天</option><option>本月</option></select></div>
+   <div class="tblwrap"><table class="tbl"><thead><tr><th>工單單號</th><th>關聯訂單／商品</th><th>發起人</th><th>問題摘要與標籤</th><th>優先級</th><th>負責客服</th><th>最後更新</th><th>狀態</th></tr></thead><tbody>
+   ${rows.map(t=>`<tr class="clk" data-open="cs" data-id="${t.id}"><td class="mono">${t.id}</td><td>${t.ord}<span class="sub2">${t.sku}</span></td><td>${t.name}<span class="sub2">${t.who}・${t.lv}</span></td><td>${esc(t.sum)}<br>${t.tags.map(x=>`<span class="tg">${x}</span>`).join('')}</td><td class="${t.pri==='高'?'pri-h':t.pri==='中'?'pri-m':'pri-l'}">${t.pri}</td><td>${t.owner}</td><td>${t.upd}</td><td>${pillOf(t.st)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">這個分頁目前沒有工單</td></tr>'}
+   </tbody></table></div><div class="pager"><span>共 ${rows.length} 筆</span><div class="pg"><span>‹</span><span class="on">1</span><span>›</span></div></div></div>`;
+};
+function dwCs(id){
+  const t=TICKETS.find(x=>x.id===id);
+  const robot='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>';
+  const conv=t.ai?`
+   <div class="msg"><span class="av" style="background:#8B6FB6">林</span><div class="bub">請問這款包包有現貨嗎？<div style="margin-top:6px">${thumb('bag','#26272B',90)}</div></div><time>10:32</time></div>
+   <div class="msg ai"><span class="av bot">${robot}</span><div class="bub"><span class="who-tag">AI 自動回覆・2 秒</span>您好！這款 Chanel Classic Flap 目前<b>現貨 1 件</b>，已通過鑑定，今天下單最快明天出貨。需要幫您保留嗎？
+     <div class="src"><b>🔎 查詢依據（內部可見）</b><div class="g"><span>SKU</span><span>JK-BG-0912</span><span>庫存</span><span style="color:#15803D;font-weight:600">現貨 1</span><span>倉位</span><span>台中 A-12</span><span>鑑定</span><span style="color:#15803D;font-weight:600">通過</span><span>以圖比對</span><span>96%</span><span>更新</span><span>10:32:05</span></div></div></div><time>10:32</time></div>
+   <div class="msg"><span class="av" style="background:#8B6FB6">林</span><div class="bub">可以算便宜一點嗎？我想先保留到週末再付款</div><time>10:41</time></div>
+   <div class="divider">AI 轉接專人・10:41・議價＋保留超過 24 小時</div>
+   <div class="handoff"><b>🤝 交接摘要（AI 整理，客人看不到）</b><dl><dt>客人想要</dt><dd>議價、保留到週末</dd><dt>AI 已告知</dt><dd>現貨 1 件・鑑定通過・明天可出貨</dd><dt>客人背景</dt><dd>VIP・買過 12 次・累積 NT$ 1,280,000</dd><dt>待你處理</dt><dd style="color:var(--red-d);font-weight:600">① 折扣（建議 ≤ 3%）② 保留期限（規則 24 小時）</dd></dl></div>`
+   :`<div class="msg"><span class="av" style="background:#4C7BC0">${t.name[0]}</span><div class="bub">${esc(t.sum)}</div><time>${t.upd}</time></div>
+     <div class="sysline">系統：工單建立，指派給 ${t.owner}</div>
+     ${t.st!=='待首次回覆'?`<div class="msg me"><span class="av" style="background:var(--brand)">客</span><div class="bub"><span class="who-tag">${t.owner}</span>您好，已收到您的問題，我們正在確認，稍後回覆您。</div><time>${t.upd}</time></div>`:''}`;
+  return {w:'',h:`<div class="dw-h"><b>${t.id}</b>${pillOf(t.st)}<span class="${t.pri==='高'?'pri-h':'pri-m'}" style="font-size:12.5px">優先級 ${t.pri}</span><button class="x" data-close>✕</button></div>
+  <div class="dw-b"><div class="grid2" style="grid-template-columns:1.25fr 1fr;gap:16px">
+   <div><div class="sect"><h4>對話時間軸</h4><div class="tl">${conv}</div></div>
+    <div class="sect"><h4>歷史工單</h4><div style="font-size:12.5px;color:var(--text-2);line-height:1.9">T-20261102-008　詢問運費　<span class="pill p-n">已結案</span><br>T-20261015-021　鑑定證書補寄　<span class="pill p-n">已結案</span></div></div></div>
+   <div>
+    <div class="sect card" style="padding:12px"><h4>${svg(I.box,15)}關聯訂單與鑑定</h4><dl class="kv"><dt>訂單</dt><dd>${t.ord}</dd><dt>商品</dt><dd>${t.sku}</dd><dt>鑑定狀態</dt><dd style="color:#15803D">● 鑑定通過</dd><dt>訂單狀態</dt><dd>已付款・待出貨</dd><dt>發起人</dt><dd>${t.name}（${t.who}・${t.lv}）</dd></dl></div>
+    <div class="sect"><h4>快速回覆範本</h4><div class="chips"><button class="chip" data-tpl="您好，商品皆經第三方鑑定後才出貨，附鑑定證書。">鑑定服務</button><button class="chip" data-tpl="宅配免運，超商取貨運費 60 元。">運費說明</button><button class="chip" data-tpl="收到商品 7 天內可申請退貨，請先拍照存證。">退貨流程</button></div></div>
+    <div class="sect"><h4>✨ AI 建議回覆（可修改後送出）</h4><textarea class="ta" id="reply">${t.ai?'林小姐您好，我是客服小美，前面的詢問我都看過了。這款可以幫您保留到明天晚上 9 點，VIP 價可再折 NT$ 5,000，您看可以嗎？':'您好，關於您反映的問題，我們已調閱訂單與鑑定紀錄，會在 2 小時內給您完整說明。'}</textarea>
+     <div style="display:flex;gap:6px;margin-top:6px"><button class="btn pri sm" data-cs="send" data-id="${t.id}">送出回覆</button></div></div>
+    <div class="sect"><h4>🔒 內部備註（僅內部可見）</h4><textarea class="ta note-in" placeholder="例如：VIP 客人，議價可給到 3% 內"></textarea></div>
+    <div class="sect"><h4>轉派其他部門</h4><div class="chips"><button class="chip" data-cs="transfer" data-v="鑑定" data-id="${t.id}">→ 鑑定</button><button class="chip" data-cs="transfer" data-v="財務" data-id="${t.id}">→ 財務</button><button class="chip" data-cs="transfer" data-v="風控" data-id="${t.id}">→ 風控</button></div></div>
+   </div></div></div>
+  <div class="dw-f" style="display:flex;gap:8px;align-items:center"><select class="f-sel"><option>結案標籤：已解答</option><option>已退款</option><option>轉爭議</option></select><select class="f-sel"><option>滿意度：待客戶評分</option></select><span style="flex:1"></span><button class="btn line" data-cs="escalate" data-id="${t.id}">升級爭議</button><button class="btn ok" data-cs="close" data-id="${t.id}">結案</button></div>`};
+}
+
+
+/* ---------- 客服時段與離線回覆 ---------- */
+const DAYS=['週日','週一','週二','週三','週四','週五','週六'];
+function hoursInfo(){
+  const H=V.hours,d=new Date(),wd=d.getDay(),hm=d.getHours()*60+d.getMinutes();
+  const toM=x=>{const [h,m]=x.split(':').map(Number);return h*60+m;};
+  const ymd=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+  const hol=H.holidays.find(h=>h[0]===ymd);
+  const inLunch=H.lunch&&hm>=toM(H.lunchS)&&hm<toM(H.lunchE);
+  const on=!hol&&H.work.includes(wd)&&hm>=toM(H.start)&&hm<toM(H.end)&&!inLunch;
+  const ws=[...H.work].sort((a,b)=>((a+6)%7)-((b+6)%7));
+  const range=ws.length?(ws.length>2&&ws.every((x,i)=>i===0||((x-ws[i-1]+7)%7)===1)?`${DAYS[ws[0]]}至${DAYS[ws[ws.length-1]]}`:ws.map(x=>DAYS[x]).join('、')):'（未設定）';
+  let next='—';
+  for(let k=0;k<8;k++){const t=new Date(d);t.setDate(d.getDate()+k);const w=t.getDay();
+    const y=`${t.getFullYear()}/${String(t.getMonth()+1).padStart(2,'0')}/${String(t.getDate()).padStart(2,'0')}`;
+    if(!H.work.includes(w)||H.holidays.some(h=>h[0]===y))continue;
+    if(k===0&&hm>=toM(H.start))continue;
+    next=(k===0?'今天':k===1?'明天':`${t.getMonth()+1}/${t.getDate()}（${DAYS[w]}）`)+' '+H.start;break;}
+  return {on,hol,range,next,svc:`${range} ${H.start}–${H.end}`};
+}
+const renderMsg=()=>{const i=hoursInfo();return esc(V.hours.msg).replaceAll('{客人}','林小姐').replaceAll('{服務時間}',i.svc).replaceAll('{下次上線}',i.next);};
+P.cshours=()=>{
+  const H=V.hours,i=hoursInfo(),len=[...H.msg].length;
+  return head('客服時段與離線回覆','設定真人客服上班時間；非服務時段自動送出罐頭訊息',`<span class="now ${i.on?'on':'off'}">現在：${i.on?'服務中':'離線'+(i.hol?'（'+i.hol[1]+'）':'')}</span>`)+
+  `<div class="card" style="margin-bottom:14px" data-block="客服時段｜本週一覽"><div class="card-h">本週服務時段一覽</div>
+   <div class="week">${[1,2,3,4,5,6,0].map(w=>`<div class="${H.work.includes(w)?'w':''}"><b>${DAYS[w]}</b>${H.work.includes(w)?`${H.start}–${H.end}${H.lunch?`<br><span style="font-size:10.5px">午休 ${H.lunchS}–${H.lunchE}</span>`:''}`:'休息'}</div>`).join('')}</div></div>
+  <div class="grid2" style="align-items:start">
+   <div class="card" data-block="客服時段｜工作日與休息日">
+    <div class="card-h">服務時段</div>
+    <div class="fld"><label class="t">工作日</label><div class="days">${[1,2,3,4,5,6,0].map(w=>`<button class="day ${H.work.includes(w)?'on':''}" data-day="${w}" data-kind="work">${DAYS[w]}</button>`).join('')}</div></div>
+    <div class="fld"><label class="t">休息日</label><div class="days">${[1,2,3,4,5,6,0].map(w=>`<button class="day rest ${!H.work.includes(w)?'on':''}" data-day="${w}" data-kind="rest">${DAYS[w]}</button>`).join('')}</div><div class="hint">工作日與休息日會自動互補：點選休息日，該天就從工作日移除。</div></div>
+    <div class="fld"><label class="t">服務時間（工作日）</label><div style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="time" class="tm" data-h="start" value="${H.start}"> 至 <input type="time" class="tm" data-h="end" value="${H.end}"></div>
+     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px"><input type="checkbox" class="cbx" data-h="lunch" ${H.lunch?'checked':''}>午休時段也視為離線</label>
+     ${H.lunch?`<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px"><input type="time" class="tm" data-h="lunchS" value="${H.lunchS}"> 至 <input type="time" class="tm" data-h="lunchE" value="${H.lunchE}"></div>`:''}</div>
+    <div class="fld"><label class="t">特殊休假日（國定假日、公司活動）</label>
+     <div>${H.holidays.map((h,k)=>`<div class="hol"><span><b class="num">${h[0]}</b>　${esc(h[1])}</span><button class="eb del" data-holdel="${k}" title="刪除">✕</button></div>`).join('')}</div>
+     <div style="display:flex;gap:6px;margin-top:8px"><input type="date" class="tm" id="holDate"><input class="tm" id="holName" placeholder="名稱，例如：盤點休息" style="flex:1"><button class="btn line sm" data-holadd>＋ 新增</button></div></div>
+   </div>
+   <div class="card" data-block="客服時段｜離線自動回覆">
+    <div class="card-h">離線自動回覆（罐頭訊息）</div>
+    <div class="fld"><label class="t">訊息內容（≤ 300 字；留白＝關閉）</label>
+     <textarea class="ta" id="offMsg" style="min-height:110px">${esc(H.msg)}</textarea>
+     <div class="cnt ${len>300?'over':''}" id="offCnt">${len} / 300</div>
+     <div class="vars">插入變數：<button data-var="{客人}">{客人}</button><button data-var="{服務時間}">{服務時間}</button><button data-var="{下次上線}">{下次上線}</button></div>
+     <div class="hint">非服務時段客人來訊時，以官方客服名義送出；變數會自動帶入實際內容。</div></div>
+    <div class="fld"><label class="t">發送頻率</label><select class="f-sel" data-h="freq"><option value="6" ${H.freq==='6'?'selected':''}>每段對話 6 小時一次</option><option value="12" ${H.freq==='12'?'selected':''}>每段對話 12 小時一次</option><option value="24" ${H.freq==='24'?'selected':''}>每段對話 24 小時一次</option></select></div>
+    <div class="fld"><label class="t">客人會看到</label><div class="phone">
+     <div class="msg"><span class="av" style="background:#8B6FB6">林</span><div class="bub">請問這個包還有嗎？</div><time>22:15</time></div>
+     ${H.msg.trim()?`<div class="msg me"><span class="av" style="background:var(--brand)">客</span><div class="bub"><span class="who-tag">GOGOSELL 官方客服・自動回覆</span><span id="offPrev">${renderMsg()}</span></div><time>22:15</time></div>`:'<div class="sysline">離線自動回覆已關閉，客人不會收到任何訊息</div>'}</div></div>
+    <div class="fld">
+     <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" class="cbx" data-h="autoAns" ${H.autoAns?'checked':''}><span>開啟自動回答<span class="sub2">FAQ 關鍵字與訂單狀態自動回答；關掉後只剩離線自動回覆，FAQ 仍可當快捷回覆用</span></span></label>
+     <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px"><input type="checkbox" class="cbx" data-h="aiOff" ${H.aiOff?'checked':''}><span>非服務時段 AI 仍回答庫存與常見問題<span class="sub2">需要真人的問題（議價、客訴、退款）先送離線訊息，排入「待首次回覆」，上班後優先處理</span></span></label>
+    </div>
+   </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn line" data-hours="reset">還原預設</button><button class="btn pri" data-hours="save">儲存</button></div>`;
+};
+
+/* ---------- AI 客服設定 ---------- */
+P.csai=()=>head('AI 客服設定','AI 能查什麼、什麼情況轉真人')+
+ `<div class="card" style="margin-bottom:14px" data-block="AI設定｜運作流程"><div class="card-h">運作流程</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px;font-size:12.5px">${['客人提問','AI 查後台資料（RAG）','2–5 秒回覆＋查詢依據','符合轉接規則？','轉真人＋交接摘要'].map((x,i)=>`<span style="background:${i===1?'var(--brand)':i===4?'var(--red-soft)':'var(--muted)'};color:${i===1?'#fff':i===4?'var(--red-d)':'inherit'};border-radius:10px;padding:8px 12px">${x}</span>${i<4?'<span style="color:var(--text-3)">→</span>':''}`).join('')}</div></div>
+ <div class="grid2"><div class="card" data-block="AI設定｜可查資料"><div class="card-h">AI 可以查的資料</div>
+  ${[['商品庫存','現貨數量、倉位、保留狀態','● 即時'],['商品資料與鑑定狀態','品牌、型號、成色、鑑定結果','● 即時'],['以圖找商品','客人傳照片比對站上商品','● 即時'],['訂單與物流','只回覆客人本人的訂單','● 即時'],['常見問題與規則','運費、退換貨、鑑定說明','09:00 同步'],['會員等級','判斷 VIP，不說出消費金額','● 即時']].map(r=>`<div class="form-row"><div class="d">${r[0]}<small>${r[1]}</small></div><span style="font-size:11px;color:var(--green)">${r[2]}</span><button class="sw on" data-sw></button></div>`).join('')}</div>
+ <div class="card" data-block="AI設定｜轉真人規則"><div class="card-h">遇到這些情況，轉真人</div>
+  ${['議價、要求折扣','客訴、商品與圖片不符、懷疑仿品','退款、退貨、爭議','保留商品超過 24 小時','客人說「找真人／客服」','AI 信心度低於 70%','非客服時段（先回覆、排入佇列）'].map(r=>`<div class="form-row"><div class="d">${r}</div><button class="sw on" data-sw></button></div>`).join('')}</div></div>`;
+
+/* ---------- 審核與風控 ---------- */
+P.risk=()=>{
+  const c=countBy(RISKS,x=>x.st,RISK_TABS);
+  const rows=RISKS.filter(r=>r.st===V.riskTab&&(V.riskCat==='全部'||r.cat===V.riskCat));
+  const catSeg=`<div class="seg" data-block="風控｜異常分類">${['全部','交易異常','跳單異常','資金異常'].map(x=>`<button class="${V.riskCat===x?'on':''}" data-rcat="${x}">${x}${x==='資金異常'?'（洗錢）':''} <span style="opacity:.7">${x==='全部'?RISKS.length:RISKS.filter(r=>r.cat===x).length}</span></button>`).join('')}</div>`;
+  return head('異常行為監控','交易異常、跳單異常、資金異常（洗錢）；高風險交易、可疑帳號、違規商品與異常退貨；所有處置寫入操作紀錄')+catSeg+
+  `<div class="card" data-block="風控｜案件列表">${tabsHtml(RISK_TABS,V.riskTab,c,'risk',['高風險警示'])}
+  <div class="filters"><label class="f-inp">🔍<input placeholder="案件編號、會員、商品、訂單…"></label>
+   <select class="f-sel"><option>風險等級：全部</option><option>高</option><option>中</option><option>低</option></select>
+   <select class="f-sel"><option>觸發規則：全部</option><option>高單價新帳號</option><option>同 IP/裝置多帳號</option><option>疑似仿冒/違禁關鍵字</option><option>異常高頻取消/退貨</option><option>金流異常</option></select>
+   <select class="f-sel"><option>建立時間：近 7 天</option></select></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>案件編號</th><th>風險</th><th>觸發規則說明</th><th>關聯對象</th><th class="r">風險分數</th><th>狀態</th><th>指派</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="clk" data-open="risk" data-id="${r.id}"><td class="mono">${r.id}</td><td><span class="risk ${r.lv==='高'?'h':r.lv==='中'?'m':'l'}">${r.lv}</span></td><td><span class="tg" style="background:${r.cat==='資金異常'?'var(--red-soft);color:var(--red-d)':r.cat==='跳單異常'?'var(--amber-soft);color:var(--amber)':'var(--blue-soft);color:var(--blue)'}">${r.cat}</span><b>${r.rule}</b><span class="sub2">${esc(r.detail)}</span></td><td>${r.obj}</td><td class="r num" style="font-weight:700;color:${r.score>=80?'var(--red-d)':'inherit'}">${r.score}</td><td>${pillOf(r.st)}</td><td>${r.who}</td><td><button class="btn sm line">審核</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">沒有案件</td></tr>'}
+  </tbody></table></div></div>`;
+};
+function dwRisk(id){
+  const r=RISKS.find(x=>x.id===id);
+  return {w:'',h:`<div class="dw-h"><b>${r.id}</b><span class="risk ${r.lv==='高'?'h':r.lv==='中'?'m':'l'}">${r.lv}風險・${r.score} 分</span>${pillOf(r.st)}<button class="x" data-close>✕</button></div>
+  <div class="dw-b">
+   <div class="sect"><h4>風險命中明細</h4><table class="tbl"><thead><tr><th>規則</th><th>實際值</th><th>門檻</th></tr></thead><tbody>${r.hits.map(h=>`<tr><td>${h[0]}</td><td class="warnTxt">${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</tbody></table></div>
+   <div class="sect"><h4>對象背景檔案</h4><div class="kv4"><div>註冊時間<b>2026/11/26</b></div><div>歷史成交<b>1 筆</b></div><div>退貨紀錄<b>0 筆</b></div><div>關聯帳號<b class="warnTxt">2 個</b></div></div>
+    <dl class="kv" style="margin-top:10px"><dt>關聯對象</dt><dd>${r.obj}</dd><dt>裝置</dt><dd>iPhone 15・iOS 18.1（指紋 a91f…）</dd><dt>IP</dt><dd>114.35.***.*** 台中市</dd><dt>描述／圖片</dt><dd>${esc(r.detail)}</dd></dl></div>
+   <div class="sect"><h4>處置理由（必填，寫入操作紀錄）</h4><textarea class="ta" id="reason" placeholder="例如：已電話確認本人，放行"></textarea></div>
+  </div>
+  <div class="dw-f" style="display:flex;gap:6px;flex-wrap:wrap">${[['放行','ok'],['要求補件','line'],['下架商品','danger'],['凍結帳號','danger'],['暫停撥款','danger']].map(a=>`<button class="btn ${a[1]}" data-risk="${a[0]}" data-id="${r.id}">${a[0]}</button>`).join('')}</div>`};
+}
+
+/* ---------- 訂單與鑑定 ---------- */
+P.orders=()=>{
+  const c=countBy(ORDERS,x=>x.st,ORD_TABS);
+  const rows=ORDERS.filter(o=>V.ordTab==='全部'||o.st===V.ordTab);
+  return head('鑑定品檢模組','履約與實物鑑定工作流；點「開啟鑑定」免跳頁作業',`<button class="btn line">匯出</button>`)+
+  `<div class="card" data-block="訂單｜訂單與鑑定列表">${tabsHtml(ORD_TABS,V.ordTab,c,'ord',['待買家確認瑕疵'])}
+  <div class="filters"><label class="f-inp">🔍<input placeholder="訂單／鑑定單號、SKU、買家／賣家…"></label>
+   <select class="f-sel"><option>鑑定師：全部</option><option>鑑定師 周</option><option>鑑定師 林</option><option>未指派</option></select>
+   <select class="f-sel"><option>入庫日期：近 7 天</option></select>
+   <label class="f-sel" style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="cbx">只看 SLA 即將逾時</label></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>訂單／鑑定單號</th><th>商品資訊</th><th>交易雙方</th><th class="r">金額／付款</th><th>狀態與停留</th><th>物流單號</th><th>鑑定師</th><th>操作</th></tr></thead><tbody>
+  ${rows.map(o=>{const over=o.stay>o.sla&&!['鑑定不通過退回'].includes(o.st);return `<tr><td><span class="mono">${o.ord}</span> <button class="copy" data-copy="${o.ord}" title="複製">⧉</button><span class="sub2 mono">${o.no}・${o.t}</span></td>
+   <td><div class="prodcell">${thumb(o.k,o.c)}<div><b>${o.brand}</b><span class="sub2" style="color:var(--text-2)">${o.name}</span><span class="sub2 mono">${o.sku}</span></div></div></td>
+   <td>買 ${o.buyer} ${o.bTip?`<span class="tg" style="${o.bTip.includes('⚠')?'background:var(--red-soft);color:var(--red-d)':''}">${o.bTip}</span>`:''}<span class="sub2">賣 ${o.seller}・<span style="${parseInt(o.sTip.replace(/\D/g,''))>10?'color:var(--red-d);font-weight:600':''}">${o.sTip}</span></span></td>
+   <td class="r"><span class="amt">${money(o.amt)}</span><span class="sub2">${o.pay}</span></td>
+   <td>${pillOf(o.st)}<span class="sub2 ${over?'warnTxt':''}">${o.stay?`停留 ${o.stay} 小時${over?'・已逾時':''}`:'—'}</span></td>
+   <td style="font-size:12px">進 ${o.lin}<span class="sub2">出 ${o.lout}</span></td><td>${o.ap}</td>
+   <td><div style="display:flex;flex-direction:column;gap:4px"><button class="btn pri sm" data-open="auth" data-id="${o.no}">開啟鑑定</button><button class="btn line sm" data-print="${o.no}">列印入庫條碼</button></div></td></tr>`;}).join('')||'<tr><td colspan="8" class="empty">沒有訂單</td></tr>'}
+  </tbody></table></div></div>`;
+};
+function dwAuth(no){
+  const o=ORDERS.find(x=>x.no===no), left=o.sla-o.stay;
+  const slots=['正面','背面','五金刻印','序號／防偽標','瑕疵特寫'];
+  const checks=['外觀工藝','五金與拉鍊刻印','內裡材質與走線','序號／晶片驗證','配件完整性（盒、袋、卡）','實物成色判定'];
+  return {w:'w760',h:`<div class="dw-h"><b>鑑定作業｜${o.no}</b>${pillOf(o.st)}<button class="x" data-close>✕</button></div>
+  <div class="dw-b">
+   <div class="sect"><div class="kv4"><div>訂單號<b class="mono">${o.ord}</b></div><div>賣家申報成色<b>${o.cond}</b></div><div>入庫時間<b>${o.t}</b></div><div>剩餘處理時限<b class="sla ${left<0?'bad':''}">${left<0?`已逾時 ${-left} 小時`:`${left} 小時`}</b></div></div></div>
+   <div class="sect"><h4>實物與申報圖文對比</h4><div class="photos">
+    <div><div style="font-size:12px;color:var(--text-3);margin-bottom:6px">賣家上架照片</div><div class="phgrid">${['正面','背面','五金','內裡','序號','瑕疵'].map(x=>`<div class="ph-i">${thumb(o.k,o.c,56)}<span>${x}</span></div>`).join('')}</div></div>
+    <div><div style="font-size:12px;color:var(--text-3);margin-bottom:6px">鑑定師實拍（點擊上傳）</div><div class="phgrid">${slots.map(x=>`<div class="up" data-up>＋<br>${x}</div>`).join('')}</div></div></div></div>
+   <div class="sect"><h4>鑑定檢核表</h4><div class="card" style="padding:4px 14px">${checks.map((c,i)=>`<div class="ck-row"><span class="d">${c}</span><span class="tri" data-tri="${i}"><button class="y">符合</button><button class="n">不符</button><button class="q">待確認</button></span></div>`).join('')}</div></div>
+  </div>
+  <div class="dw-f"><div class="verdict"><label><input type="radio" name="vd" value="鑑定通過">鑑定通過</label><label><input type="radio" name="vd" value="真品但有未揭露瑕疵需買家確認">真品但有未揭露瑕疵，需買家確認</label><label><input type="radio" name="vd" value="鑑定不通過">鑑定不通過</label></div>
+   <textarea class="ta" id="authNote" style="min-height:52px" placeholder="內部鑑定備註（必填）"></textarea>
+   <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end"><button class="btn line" data-auth="draft" data-id="${o.no}">儲存草稿</button><button class="btn pri" data-auth="submit" data-id="${o.no}">送出判定</button></div></div>`};
+}
+
+/* ---------- 金流與結算 ---------- */
+P.fin=()=>{
+  const c=countBy(SETTLES,x=>x.pay,FIN_TABS);
+  const rows=SETTLES.filter(s=>s.pay===V.finTab);
+  const sum=(f,arr=SETTLES)=>arr.reduce((a,s)=>a+f(s),0);
+  const elig=s=>s.pay==='可撥款'&&s.recon==='已平帳';
+  const selRows=SETTLES.filter(s=>V.sel.has(s.no));
+  return head('價金託管與清分','款項勾稽、對帳差異排查、凍結控管與批次撥款',`<button class="btn line" data-fin="export">匯出對帳報表</button>`)+
+  `<div class="kpis" data-block="金流｜資金概覽卡">
+   ${kpi(I.money,'var(--brand-soft)','var(--brand)','本期應收代收總額',money(sum(s=>s.paid)),'11/01–11/30')}
+   ${kpi(I.check,'var(--green-soft)','var(--green)','待撥款給賣家淨額',money(sum(s=>s.net,SETTLES.filter(elig))),SETTLES.filter(elig).length+' 筆可撥')}
+   ${kpi(I.lock,'var(--red-soft)','var(--red)','爭議／風控凍結金額',money(sum(s=>s.net,SETTLES.filter(s=>s.pay==='凍結中'))),c['凍結中']+' 筆','warn')}
+   ${kpi(I.alert,'var(--amber-soft)','var(--amber)','對帳異常筆數',c['對帳差異'],'差額 NT$ 1,200')}</div>
+  <div class="card" data-block="金流｜結算列表">${tabsHtml(FIN_TABS,V.finTab,c,'fin',['對帳差異'])}
+  <div class="filters"><select class="f-sel"><option>結算週期：2026/11 下半月</option></select><select class="f-sel"><option>訂單完成日：全部</option></select><select class="f-sel"><option>金流通道：全部</option><option>綠界</option><option>統一</option><option>藍新</option></select><label class="f-inp" style="min-width:180px">🔍<input placeholder="賣家帳號、撥款批次號…"></label></div>
+  <div class="batchbar"><span>已勾選 <b>${selRows.length}</b> 筆・淨額 <b>${money(sum(s=>s.net,selRows))}</b></span><span style="flex:1"></span>
+   <button class="btn line sm" data-fin="review" ${selRows.length?'':'disabled'}>批次審核</button><button class="btn pri sm" data-fin="file" ${selRows.length?'':'disabled'}>產生銀行整批轉帳檔</button><button class="btn line sm" data-fin="mark" ${selRows.length?'':'disabled'}>標記已撥款</button><button class="btn line sm" data-fin="export">匯出對帳報表</button></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th><input type="checkbox" class="cbx" data-selall></th><th>結算單號／訂單</th><th>賣家與收款帳戶</th><th class="r">買家實付</th><th class="r">平台抽成／鑑定費</th><th class="r">應付賣家淨額</th><th>對帳</th><th>撥款狀態</th><th>操作</th></tr></thead><tbody>
+  ${rows.map(s=>`<tr class="${V.sel.has(s.no)?'sel':''}"><td><input type="checkbox" class="cbx" data-sel="${s.no}" ${elig(s)?'':'disabled'} ${V.sel.has(s.no)?'checked':''}></td><td class="mono">${s.no}<span class="sub2">${s.ord}</span></td><td>${s.seller}<span class="sub2 mono">${s.acct}</span></td><td class="r amt">${money(s.paid)}</td><td class="r num">−${s.fee.toLocaleString()}<span class="sub2">−${s.auth}</span></td><td class="r amt">${money(s.net)}</td><td>${pillOf(s.recon)}</td><td>${pillOf(s.pay)}${s.batch?`<span class="sub2 mono">${s.batch}</span>`:''}</td>
+   <td><div style="display:flex;gap:4px"><button class="btn sm line" data-open="set" data-id="${s.no}">明細</button>${s.pay==='凍結中'?`<button class="btn sm ok" data-fin="unfreeze" data-id="${s.no}">解除凍結</button>`:['已撥款','撥款處理中'].includes(s.pay)?'':`<button class="btn sm danger" data-fin="freeze" data-id="${s.no}">凍結</button>`}</div></td></tr>`).join('')||'<tr><td colspan="9" class="empty">這個分頁目前沒有資料</td></tr>'}
+  </tbody></table></div></div>`;
+};
+function dwSet(no){
+  const s=SETTLES.find(x=>x.no===no);
+  return {w:'w420',h:`<div class="dw-h"><b>${s.no}</b>${pillOf(s.pay)}<button class="x" data-close>✕</button></div><div class="dw-b">
+  <div class="sect"><h4>金額拆解</h4><dl class="kv"><dt>買家實付</dt><dd class="amt">${money(s.paid)}</dd><dt>平台抽成 10%</dt><dd class="num">−${money(s.fee)}</dd><dt>鑑定費</dt><dd class="num">−${money(s.auth)}</dd><dt>代扣費用</dt><dd>NT$ 0</dd><dt><b>應付淨額</b></dt><dd class="amt" style="color:var(--brand)">${money(s.net)}</dd></dl></div>
+  <div class="sect"><h4>收款帳戶</h4><dl class="kv"><dt>賣家</dt><dd>${s.seller}</dd><dt>帳戶</dt><dd class="mono">${s.acct}</dd><dt></dt><dd style="font-size:11.5px;color:var(--text-3)">🔒 依權限才能檢視完整帳號</dd></dl></div>
+  <div class="sect"><h4>對帳</h4><dl class="kv"><dt>訂單</dt><dd>${s.ord}</dd><dt>金流通道</dt><dd>綠界・信用卡</dd><dt>對帳狀態</dt><dd>${pillOf(s.recon)}</dd></dl></div></div>`};
+}
+function payoutModal(){
+  const rows=SETTLES.filter(s=>V.sel.has(s.no)), total=rows.reduce((a,s)=>a+s.net,0), accts=new Set(rows.map(s=>s.acct)).size;
+  $('#modal').innerHTML=`<div class="mh">確認產生銀行整批轉帳檔</div><div class="mb">請核對以下數字與銀行網銀一致，產生後這些單據會鎖定為「撥款處理中」，避免重複撥款。
+   <div class="confirm3"><div>總筆數<b>${rows.length}</b></div><div>總金額<b>${money(total)}</b></div><div>帳戶數<b>${accts}</b></div></div>
+   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" class="cbx" id="okchk">我已核對總筆數、總金額、帳戶數</label></div>
+   <div class="mf"><button class="btn line" data-modal="cancel">取消</button><button class="btn pri" data-modal="payout">確認產生（CSV）</button></div>`;
+  $('#modal').classList.add('on');$('#ov').classList.add('on');
+}
+
+/* ---------- 商品與內容 ---------- */
+P.prod=t=>{
+  const tabs=[['list','商品列表'],['import','批量匯入'],['catalog','分類與品牌庫'],['content','內容／文案審核']];
+  const seg=`<div class="seg" data-block="商品｜子功能切換">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-sub="prod" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  let body='';
+  if(t==='list'){
+    body=`<div class="card" data-block="商品｜商品列表"><div class="filters"><label class="f-inp">🔍<input placeholder="關鍵字／SKU"></label><select class="f-sel"><option>品牌：全部</option><option>Chanel</option><option>Hermès</option><option>Rolex</option></select><select class="f-sel"><option>分類：全部</option></select><select class="f-sel"><option>來源：全部</option><option>賣家上架</option><option>內部匯入</option></select><select class="f-sel"><option>上下架：全部</option></select><select class="f-sel"><option>ERP 同步：全部</option><option>同步失敗</option></select></div>
+    <div class="batchbar"><span>批次操作</span><span style="flex:1"></span><button class="btn line sm">批次上架</button><button class="btn line sm">批次下架</button><button class="btn line sm">調整標籤</button><button class="btn line sm">匯出商品資料</button></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th><input type="checkbox" class="cbx"></th><th>商品</th><th>品牌／分類</th><th class="r">售價／底價</th><th class="r">庫存</th><th>上架</th><th>ERP 同步</th><th>操作</th></tr></thead><tbody>
+    ${PRODUCTS.map((p,i)=>`<tr><td><input type="checkbox" class="cbx"></td><td><div class="prodcell">${thumb(p.k,p.c)}<div><b>${p.name}</b><span class="sub2 mono">${p.sku}・${p.src}</span></div></div></td><td>${p.brand}<span class="sub2">${p.cat}</span></td><td class="r"><span class="amt">${money(p.price)}</span><span class="sub2 num">底 ${money(p.floor)}</span></td><td class="r num">${p.stock}</td><td><button class="sw ${p.on?'on':''}" data-pon="${i}"></button></td><td>${pillOf(p.erp)}</td><td><button class="btn sm line">編輯</button> <button class="btn sm line">變更紀錄</button></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  }else if(t==='import'){
+    const st=V.imp;
+    body=`<div class="card" style="padding:14px 16px;margin-bottom:14px;display:flex;gap:16px;align-items:center" data-block="匯入｜說明與範本"><div style="flex:1;font-size:12.5px;color:var(--text-2);line-height:1.8"><b style="color:var(--text)">匯入說明</b>　支援 .xlsx / .csv・單次上限 2,000 筆・必填：SKU、品牌、品名、分類、售價、成色</div><button class="btn line sm">⬇ 標準商品範本</button><button class="btn line sm">⬇ 精品鑑定範本</button></div>
+    <div class="steps" data-block="匯入｜步驟條">${['上傳與模式選擇','資料預檢（Dry-run）','匯入完成'].map((x,i)=>`<div class="step ${st===i?'on':st>i?'done':''}"><span class="sn">${st>i?'✓':i+1}</span>${x}</div>`).join('')}</div>`;
+    if(st===0)body+=`<div class="card" style="padding:16px" data-block="匯入｜Step1 上傳"><div class="radio-row"><label><input type="radio" name="mode" value="new" ${V.impMode==='new'?'checked':''}><span>僅新增<small>遇到重複 SKU 略過</small></span></label><label><input type="radio" name="mode" value="upd" ${V.impMode==='upd'?'checked':''}><span>新增並覆蓋更新<small>重複 SKU 以檔案內容覆蓋</small></span></label></div>
+      <div class="drop" data-imp="upload"><div style="font-size:28px">⬆</div><b>拖曳檔案到這裡，或點擊選擇檔案</b><div style="font-size:12px;color:var(--text-3);margin-top:4px">原型示範：點一下即以「11月精品進貨.xlsx（128 筆）」模擬上傳</div></div></div>`;
+    if(st===1)body+=`<div class="card" style="padding:16px" data-block="匯入｜Step2 預檢"><div class="stat3"><div>總筆數<b>128</b></div><div style="background:var(--green-soft)">驗證通過<b style="color:#15803D">123</b></div><div style="background:var(--red-soft)">異常待修正<b style="color:var(--red-d)">5</b></div></div>
+      <table class="tbl"><thead><tr><th>列號</th><th>SKU</th><th>錯誤欄位</th><th>原因</th></tr></thead><tbody>${IMPORT_ERR.map(e=>`<tr><td class="num">${e[0]}</td><td class="mono">${e[1]}</td><td>${e[2]}</td><td class="warnTxt" style="font-weight:400">${e[3]}</td></tr>`).join('')}</tbody></table>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button class="btn line" data-imp="errfile">⬇ 下載錯誤明細報表</button><button class="btn line" data-imp="back">重新上傳</button><button class="btn pri" data-imp="run">略過 5 筆異常，匯入 123 筆</button></div></div>`;
+    if(st===2)body+=`<div class="card" style="padding:24px;text-align:center" data-block="匯入｜完成"><div style="font-size:30px">✅</div><b>匯入完成：成功 123 筆、略過 5 筆</b><div style="font-size:12.5px;color:var(--text-3);margin-top:4px">已寫入操作紀錄，ERP 同步排程將於 5 分鐘內執行</div><div style="margin-top:12px"><button class="btn line" data-imp="again">再匯入一份</button></div></div>`;
+    body+=`<div class="card" style="margin-top:14px" data-block="匯入｜Step3 歷史紀錄"><div class="card-h">匯入歷史紀錄</div><div class="tblwrap"><table class="tbl"><thead><tr><th>任務編號</th><th>匯入時間</th><th>操作人</th><th>檔名</th><th>模式</th><th class="r">成功／失敗</th><th>狀態</th><th>檔案</th></tr></thead><tbody>
+      ${(st===2?[['IMP-1128-01',nowStr(),S.role,'11月精品進貨.xlsx',V.impMode==='new'?'僅新增':'覆蓋更新','123 / 5','完成']]:[]).concat([['IMP-1127-03','2026/11/27 11:02','營運 王','寄賣批次_1127.csv','僅新增','48 / 2','完成'],['IMP-1125-01','2026/11/25 15:40','營運 王','腕錶進貨.xlsx','覆蓋更新','30 / 0','完成'],['IMP-1124-02','2026/11/24 10:15','營運 李','包款補貨.xlsx','僅新增','0 / 86','失敗']]).map(h=>`<tr><td class="mono">${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td><td>${h[3]}</td><td>${h[4]}</td><td class="r num">${h[5]}</td><td>${h[6]==='完成'?'<span class="pill p-g">完成</span>':'<span class="pill p-r">失敗</span>'}</td><td><button class="btn sm line">原檔</button> <button class="btn sm line">結果報告</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  }else if(t==='catalog'){
+    body=`<div class="grid2"><div class="card" data-block="商品｜分類"><div class="card-h">分類<span class="more">＋ 新增分類</span></div>${['包款（412）','腕錶（138）','皮夾與小皮件（96）','珠寶（54）','服飾配件（31）'].map(x=>`<div class="form-row"><div class="d">${x}</div><button class="btn sm line">編輯</button></div>`).join('')}</div>
+    <div class="card" data-block="商品｜品牌庫"><div class="card-h">品牌庫<span class="more">＋ 新增品牌</span></div>${['Chanel','Hermès','Louis Vuitton','Rolex','Cartier','Dior','Gucci'].map(x=>`<div class="form-row"><div class="d">${x}<small>別名：${x==='Chanel'?'香奈兒、Chanle':x==='Hermès'?'愛馬仕、Hermes':'—'}</small></div><button class="btn sm line">編輯</button></div>`).join('')}</div></div>`;
+  }else{
+    body=`<div class="card" data-block="商品｜內容審核"><div class="tblwrap"><table class="tbl"><thead><tr><th>商品</th><th>待審內容</th><th>AI 判斷</th><th>操作</th></tr></thead><tbody>
+    <tr><td>JK-P-1182</td><td>描述含「1:1」「原單」</td><td><span class="pill p-r">疑似仿冒用語</span></td><td><button class="btn sm danger">退回</button> <button class="btn sm ok">放行</button></td></tr>
+    <tr><td>JK-BG-0950</td><td>照片含 LINE QR code</td><td><span class="pill p-r">站外聯絡方式</span></td><td><button class="btn sm danger">退回</button> <button class="btn sm ok">放行</button></td></tr>
+    <tr><td>JK-WT-0470</td><td>標題「全新未戴」與照片刮痕不符</td><td><span class="pill p-a">需人工判斷</span></td><td><button class="btn sm danger">退回</button> <button class="btn sm ok">放行</button></td></tr></tbody></table></div></div>`;
+  }
+  return head('商品管理模組','所有 C2C 賣家發佈的商品與品牌資料庫；、內容維護、批次建檔與 ERP 同步')+seg+body;
+};
+
+/* ---------- 會員與行銷 ---------- */
+P.mem=t=>{
+  const seg=`<div class="seg">${[['members','所有用戶資料'],['mkt','行銷與活動']].map(x=>`<button class="${t===x[0]?'on':''}" data-sub="mem" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  if(t==='mkt')return head('行銷與活動','優惠券、免運／鑑定費減免、Banner 排程',`<button class="btn pri">＋ 建立活動</button>`)+seg+
+   `<div class="card" data-block="行銷｜活動列表"><div class="tblwrap"><table class="tbl"><thead><tr><th>活動名稱</th><th>類型</th><th>期間</th><th>適用範圍</th><th>使用上限</th><th class="r">領取／核銷</th><th class="r">帶動成交</th><th>啟用</th></tr></thead><tbody>
+   ${CAMPAIGNS.map((c,i)=>`<tr><td><b>${c.name}</b></td><td>${c.type}</td><td>${c.period}</td><td>${c.scope}</td><td>${c.limit}</td><td class="r num">${c.get.toLocaleString()} / ${c.use.toLocaleString()}</td><td class="r amt">${c.gmv?money(c.gmv):'—'}</td><td><button class="sw ${c.on?'on':''}" data-sw></button></td></tr>`).join('')}</tbody></table></div></div>`;
+  return head('所有用戶資料','買賣家會員狀態、等級與帳號處置；調整狀態需填原因')+seg+
+  `<div class="card" data-block="會員｜會員列表"><div class="filters"><label class="f-inp">🔍<input placeholder="會員 ID／姓名／手機／Email"></label><select class="f-sel"><option>等級：全部</option><option>VIP</option><option>金卡</option><option>一般</option></select><select class="f-sel"><option>身分：全部</option><option>買家</option><option>賣家</option><option>雙重</option></select><select class="f-sel"><option>狀態：全部</option><option>正常</option><option>觀察中</option><option>停權</option></select><select class="f-sel"><option>註冊時間：全部</option></select></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>會員</th><th>等級</th><th>身分</th><th>帳號狀態</th><th>註冊時間</th><th class="r">訂單數</th><th class="r">累積交易</th><th class="r">鑑定通過率／退貨率</th></tr></thead><tbody>
+  ${MEMBERS.map(m=>`<tr class="clk" data-open="mem" data-id="${m.id}"><td><b>${m.name}</b><span class="sub2 mono">${m.id}・${m.phone}</span></td><td>${m.lv}</td><td>${m.role}</td><td>${pillOf(m.st)}</td><td>${m.reg}</td><td class="r num">${m.orders}</td><td class="r amt">${money(m.amt)}</td><td class="r num">${m.pass} / <span style="${parseInt(m.ret)>10?'color:var(--red-d);font-weight:600':''}">${m.ret}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+};
+function dwMem(id){
+  const m=MEMBERS.find(x=>x.id===id);
+  return {w:'',h:`<div class="dw-h"><b>${m.name}</b><span class="mono" style="font-size:12px;color:var(--text-3)">${m.id}</span>${pillOf(m.st)}<button class="x" data-close>✕</button></div><div class="dw-b">
+  <div class="sect"><div class="kv4"><div>等級<b>${m.lv}</b></div><div>訂單數<b>${m.orders}</b></div><div>累積交易<b>${money(m.amt)}</b></div><div>通過率／退貨率<b>${m.pass} / ${m.ret}</b></div></div></div>
+  <div class="grid2"><div class="sect"><h4>基本資料</h4><dl class="kv"><dt>身分</dt><dd>${m.role}</dd><dt>手機</dt><dd>${m.phone} <span style="font-size:11px;color:var(--text-3)">🔒 依權限明碼</span></dd><dt>註冊</dt><dd>${m.reg}</dd></dl></div>
+  <div class="sect"><h4>客服與風控紀錄</h4><div style="font-size:12.5px;line-height:1.9;color:var(--text-2)">${m.st==='正常'?'無異常紀錄':'R-1128-011 同裝置多帳號（高）<br>T-20261127-015 鑑定爭議'}</div></div></div>
+  <div class="sect"><h4>帳號狀態調整</h4><div style="display:flex;gap:8px;margin-bottom:8px"><select class="f-sel" id="memSt"><option>正常</option><option>觀察中</option><option>停權</option></select></div><textarea class="ta" id="memReason" placeholder="調整原因（必填，寫入操作紀錄）"></textarea></div></div>
+  <div class="dw-f" style="display:flex;justify-content:flex-end"><button class="btn pri" data-memsave="${m.id}">儲存</button></div>`};
+}
+
+/* ---------- 系統設定 ---------- */
+P.sys=t=>{
+  const seg=`<div class="seg">${[['rbac','角色與權限'],['rules','業務規則與 SLA'],['audit','操作紀錄']].map(x=>`<button class="${t===x[0]?'on':''}" data-sub="sys" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  if(t==='rules')return head('業務規則與 SLA','僅限最高權限管理員')+seg+
+   `<div class="grid2"><div class="card" data-block="系統｜時效設定"><div class="card-h">時效</div>
+    ${[['鑑定時效','入庫後必須完成判定','48','小時'],['開箱入庫時效','收到包裹後','24','小時'],['鑑賞期','買家收貨後可退貨','7','天'],['自動結算','鑑賞期結束後','3','天']].map(r=>`<div class="form-row"><div class="d">${r[0]}<small>${r[1]}</small></div><input class="f num" value="${r[2]}"> ${r[3]}</div>`).join('')}</div>
+    <div class="card" data-block="系統｜風控門檻"><div class="card-h">風控觸發門檻</div>
+    ${[['新帳號高單價','帳號 < 7 天且單筆 >','100000','元'],['同裝置帳號數','≥','3','個'],['30 天取消次數','≥','4','次'],['退貨率','>','20','%']].map(r=>`<div class="form-row"><div class="d">${r[0]}<small>${r[1]}</small></div><input class="f num" value="${r[2]}"> ${r[3]}</div>`).join('')}</div>
+    <div class="card" data-block="系統｜通知範本" style="grid-column:span 2"><div class="card-h">通知範本</div>
+    ${['鑑定通過通知（買家）','鑑定不通過通知（賣家）','撥款完成通知（賣家）','瑕疵確認請求（買家）'].map(x=>`<div class="form-row"><div class="d">${x}<small>Email＋站內通知＋LINE</small></div><button class="btn sm line">編輯範本</button><button class="sw on" data-sw></button></div>`).join('')}</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn pri" data-rules>儲存規則</button></div>`;
+  if(t==='audit'){
+    const q=V.auditQ.trim();const rows=V.audit.filter(a=>!q||a.join(' ').includes(q));
+    return head('操作紀錄（Audit Log）','所有關鍵異動：時間、操作人、異動前後值與原因')+seg+
+    `<div class="card" data-block="系統｜操作紀錄"><div class="filters"><label class="f-inp">🔍<input id="auditQ" value="${esc(q)}" placeholder="操作人、模組、動作、目標單號…"></label><select class="f-sel"><option>模組：全部</option>${RB_MODS.map(m=>`<option>${m}</option>`).join('')}</select><select class="f-sel"><option>動作：全部</option><option>改價</option><option>鑑定判定</option><option>凍結撥款</option><option>權限變更</option></select><select class="f-sel"><option>時間：近 7 天</option></select><button class="btn line sm">匯出</button></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>時間</th><th>操作人</th><th>模組</th><th>動作</th><th>目標單號</th><th>異動前 → 後</th><th>原因</th></tr></thead><tbody>
+    ${rows.map(a=>`<tr><td class="num" style="white-space:nowrap">${esc(a[0])}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td><td><b>${esc(a[3])}</b></td><td class="mono">${esc(a[4])}</td><td>${esc(a[5])}</td><td style="color:var(--text-2)">${esc(a[6])}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">查無紀錄</td></tr>'}</tbody></table></div></div>`;
+  }
+  return head('角色與權限（RBAC）','設定各角色對每個模組可以做什麼；每次變更都會留紀錄')+seg+
+   `<div class="seg" style="margin-top:-4px">${RB_ROLES.map(r=>`<button class="${V.rbRole===r?'on':''}" data-rb="${r}">${r}</button>`).join('')}</div>
+   <div class="card" data-block="系統｜權限矩陣"><div class="tblwrap"><table class="tbl rbac"><thead><tr><th>模組</th>${RB_PERMS.map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>
+   ${RB_MODS.map(m=>`<tr><td><b>${m}</b></td>${RB_PERMS.map((p,i)=>`<td><input type="checkbox" class="cbx" data-perm="${m}|${i}" ${RB[V.rbRole][m][i]?'checked':''} ${V.rbRole==='管理員'?'disabled':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <div style="padding:10px 14px;font-size:12px;color:var(--text-3)">「個資明碼」＝可看完整手機、地址、銀行帳號；未勾選時一律遮罩顯示。</div></div>`;
+};
+P.ph=()=>{const [g,i]=findI(S.cur.i);return head(esc(i.name),'此頁沿用現行後台功能，原型未展開')+`<div class="placeholder">「${esc(g.name)} › ${esc(i.name)}」畫面與現行後台相同<br><br>此項目為自訂新增，尚未設計畫面</div>`;};
+
+
+/* =====================================================================
+   10 個子頁面：通用「狀態 Tab＋6 欄表格＋右側抽屜」引擎
+   ===================================================================== */
+const GP={};
+V.gTab={};V.wsel=new Set();V.frPeriod='本月';
+const hit=s=>`<mark class="hit">${s}</mark>`;
+const idDoc=(label,tone='#E8EEF8')=>`<div class="doc" style="background:${tone}"><div class="doc-ph"></div><div class="doc-l"><i></i><i></i><i style="width:60%"></i></div><span>${label}</span></div>`;
+const btnQA=(key,id,act,cls='line')=>`<button class="btn sm ${cls}" data-qa="${key}|${id}|${act}">${act}</button>`;
+const dwHead=(t,extra='')=>`<div class="dw-h"><b>${t}</b>${extra}<button class="x" data-close>✕</button></div>`;
+const foot=(key,id,acts)=>`<div class="dw-f" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">${acts.map(a=>`<button class="btn ${a[1]}" data-qa="${key}|${id}|${a[0]}">${a[0]}</button>`).join('')}</div>`;
+
+/* ---------- 1. 賣家審核 ---------- */
+GP.seller={title:'賣家認證',desc:'核准後成為認證賣家、可以上架商品；戶名會自動比對證件',mod:'會員資料模組',
+ tabs:[['待審核',12],['已通過',340],['補件／退回',8]],
+ filters:`<label class="f-inp">🔍<input placeholder="賣家暱稱／手機號碼"></label><select class="f-sel"><option>賣家類型：全部</option><option>個人賣家</option><option>專業商家</option></select><select class="f-sel"><option>申請日期：近 7 天</option></select>`,
+ cols:['申請時間與編號','賣家資訊','賣家類型','關鍵證件預覽','收款帳戶狀態','快捷操作'],
+ rows:[
+  {id:'SV-1128-021',tab:'待審核',t:'11/28 10:12',name:'Lux 選物',ph:'0922-***-118',hist:'買過 6 單',type:'企業商家',bank:'812 台新',tail:'56231',ok:true},
+  {id:'SV-1128-020',tab:'待審核',t:'11/28 09:47',name:'小美的衣櫃',ph:'0912-***-305',hist:'買過 2 單',type:'個人',bank:'007 第一',tail:'10982',ok:false},
+  {id:'SV-1128-019',tab:'待審核',t:'11/28 09:05',name:'東京中古屋',ph:'02-****-7710',hist:'首次使用',type:'企業商家',bank:'700 郵局',tail:'77310',ok:true},
+  {id:'SV-1127-018',tab:'待審核',t:'11/27 18:22',name:'王大明',ph:'0955-***-021',hist:'買過 15 單',type:'個人',bank:'822 中信',tail:'40021',ok:true},
+  {id:'SV-1126-015',tab:'補件／退回',t:'11/26 14:10',name:'精品阿姨',ph:'0933-***-776',hist:'買過 1 單',type:'個人',bank:'808 玉山',tail:'00981',ok:true,note:'照片模糊'},
+  {id:'SV-1125-012',tab:'已通過',t:'11/25 11:00',name:'錶藏',ph:'02-****-3300',hist:'買過 3 單',type:'企業商家',bank:'013 國泰',tail:'88901',ok:true}],
+ cell:r=>[`<b class="num">${r.t}</b><span class="sub2 mono">${r.id}</span>`,
+  `<div class="prodcell" style="min-width:0"><span class="av" style="background:#6C7FA8;width:34px;height:34px">${r.name[0]}</span><div><b>${r.name}</b><span class="sub2">${r.ph}・${r.hist}</span></div></div>`,
+  `<span class="tg" style="${r.type==='企業商家'?'background:var(--brand-soft);color:var(--brand)':''}">${r.type}</span>`,
+  `<div style="display:flex;gap:4px" data-gdw="seller|${r.id}">${r.type==='企業商家'?'<span class="mini-doc">營登</span><span class="mini-doc">負責人證</span>':'<span class="mini-doc">身分證正</span><span class="mini-doc">身分證反</span>'}</div>`,
+  `${r.bank} •••${r.tail}<span class="sub2" style="color:${r.ok?'#15803D':'var(--red-d)'};font-weight:600">${r.ok?'戶名一致 ✓':'戶名不符 ⚠'}</span>`,
+  r.tab==='待審核'?`<div style="display:flex;gap:4px">${btnQA('seller',r.id,'一鍵通過','ok')}${btnQA('seller',r.id,'退回補件','danger')}</div>`:`<button class="btn sm line" data-gdw="seller|${r.id}">檢視</button>${r.note?`<span class="sub2">原因：${r.note}</span>`:''}`],
+ acts:{'一鍵通過':{to:'已通過',check:r=>r.ok||confirm('戶名與證件不符，確定仍要通過？')},'退回補件':{to:'補件／退回',pick:['照片模糊','戶名不符','證件過期'],fx:(r,why)=>r.note=why}},
+ dw:r=>({w:'w760',h:dwHead('賣家審核｜'+r.name,`<span class="tg">${r.type}</span>${pillOf(r.tab)}`)+`<div class="dw-b">
+  <div class="sect"><h4>證件高清檢視（點擊可放大）</h4><div class="grid2">${r.type==='企業商家'?idDoc('營利事業登記證','#F3EFE6')+idDoc('負責人身分證正面'):idDoc('身分證正面')+idDoc('身分證反面','#EEF2F7')}</div></div>
+  <div class="grid2"><div class="sect"><h4>銀行存摺封面核對</h4><div class="doc" style="background:#FBF7EE;height:120px"><div style="padding:14px;font-size:12.5px;line-height:1.8">${r.bank} 銀行<br>戶名：<b>${r.ok?r.name:'林○○'}</b><br>帳號：••••••${r.tail}</div><span>存摺封面</span></div>
+   <div style="margin-top:8px;font-size:12.5px;font-weight:600;color:${r.ok?'#15803D':'var(--red-d)'}">${r.ok?'✓ 戶名與證件姓名一致':'⚠ 存摺戶名「林○○」與證件「'+r.name+'」不符'}</div></div>
+   <div class="sect"><h4>歷史帳號關聯檢查</h4><dl class="kv"><dt>曾被停權</dt><dd style="color:#15803D">否</dd><dt>同證件其他帳號</dt><dd>${r.ok?'無':'<span class="warnTxt">1 個（M-0331，已停權）</span>'}</dd><dt>同裝置帳號</dt><dd>無</dd><dt>過往紀錄</dt><dd>${r.hist}</dd></dl></div></div></div>`+
+  (r.tab==='待審核'?foot('seller',r.id,[['退回補件','danger'],['一鍵通過','pri']]):'')})};
+
+/* ---------- 2. 買家實名 ---------- */
+GP.kyc={title:'實名認證 KYC',desc:'一般買家由系統 OCR 自動過件；這裡只列出系統比對異常、需要人工看一眼的案件',mod:'會員資料模組',
+ tabs:[['待人工覆核',5],['自動通過',1280],['駁回',14]],
+ filters:`<label class="f-inp">🔍<input placeholder="買家帳號／手機"></label><select class="f-sel"><option>異常原因：全部</option><option>姓名差異</option><option>反光無法辨識</option><option>未成年警示</option><option>證件過期</option></select>`,
+ cols:['提交時間','買家帳號／手機','異常原因','證件照','OCR 辨識 vs. 會員填寫','快捷操作'],
+ rows:[
+  {id:'K-1128-033',tab:'待人工覆核',t:'11/28 10:40',acc:'mei_0912',ph:'0912-***-678',why:'姓名與證件差一字',lv:'m',f:'姓名',ocr:`陳${hit('怡')}君`,inp:`陳${hit('宜')}君`},
+  {id:'K-1128-031',tab:'待人工覆核',t:'11/28 10:02',acc:'jason_w',ph:'0955-***-210',why:'反光無法辨識',lv:'m',f:'姓名',ocr:`王${hit('■■')}`,inp:'王志明'},
+  {id:'K-1128-029',tab:'待人工覆核',t:'11/28 09:31',acc:'amy.lin',ph:'0933-***-102',why:'未成年警示',lv:'h',f:'生日',ocr:`${hit('2010')}/03/14`,inp:`${hit('1990')}/03/14`},
+  {id:'K-1128-027',tab:'待人工覆核',t:'11/28 08:55',acc:'kevin88',ph:'0970-***-331',why:'證件過期',lv:'m',f:'有效期限',ocr:`${hit('2025/06/30')}`,inp:'—'},
+  {id:'K-1127-020',tab:'駁回',t:'11/27 16:12',acc:'fake_acc',ph:'0988-***-000',why:'證件非本人',lv:'h',f:'照片',ocr:'人臉比對 41%',inp:'—'}],
+ cell:r=>[`<span class="num">${r.t}</span><span class="sub2 mono">${r.id}</span>`,`<b>${r.acc}</b><span class="sub2">${r.ph}</span>`,
+  `<span class="tg" style="${r.lv==='h'?'background:var(--red);color:#fff':'background:var(--amber-soft);color:var(--amber)'}">${r.why}</span>`,
+  `<span class="mini-doc zoom" data-gdw="kyc|${r.id}" title="點擊放大">身分證</span>`,
+  `<div style="font-size:12.5px"><span class="sub2" style="display:inline;margin:0">${r.f}　OCR：</span>${r.ocr}<br><span class="sub2" style="display:inline;margin:0">　　　填寫：</span>${r.inp}</div>`,
+  r.tab==='待人工覆核'?`<div style="display:flex;gap:4px">${btnQA('kyc',r.id,'手動通過','ok')}${btnQA('kyc',r.id,'駁回重傳','danger')}</div>`:`<button class="btn sm line" data-gdw="kyc|${r.id}">檢視</button>`],
+ acts:{'手動通過':{to:'自動通過',msg:'已手動通過，買家收到實名完成通知'},'駁回重傳':{to:'駁回',pick:['照片反光／模糊','姓名不符','未滿 18 歲','證件過期']}},
+ dw:r=>({w:'',h:dwHead('買家實名｜'+r.acc,`<span class="tg">${r.why}</span>`)+`<div class="dw-b"><div class="sect"><h4>證件照</h4><div class="grid2">${idDoc('身分證正面（含反光區域）')}${idDoc('自拍持證照','#F3EFE6')}</div></div>
+  <div class="sect"><h4>OCR 辨識 vs. 會員填寫</h4><table class="tbl"><thead><tr><th>欄位</th><th>OCR 辨識</th><th>會員填寫</th></tr></thead><tbody><tr><td>${r.f}</td><td>${r.ocr}</td><td>${r.inp}</td></tr><tr><td>身分證字號</td><td class="mono">B2•••••712</td><td class="mono">B2•••••712</td></tr></tbody></table></div></div>`+(r.tab==='待人工覆核'?foot('kyc',r.id,[['駁回重傳','danger'],['手動通過','pri']]):'')})};
+
+/* ---------- 3. 檢舉 ---------- */
+const HIGH_RP=['疑似仿冒','導外 LINE'];
+GP.report={title:'檢舉中心',desc:'高風險檢舉（疑似仿冒、導外交易）自動置頂並標紅',mod:'信用風控模組',
+ tabs:[['待處理',9],['已下架／懲處',45],['檢舉不成立',62]],
+ filters:`<select class="f-sel"><option>檢舉對象：全部</option><option>商品</option><option>賣家</option><option>留言</option></select><select class="f-sel"><option>檢舉類型：全部</option><option>疑似仿冒</option><option>導外交易</option><option>盜圖</option><option>違禁品</option></select><label class="f-inp">🔍<input placeholder="單號、商品、賣家…"></label>`,
+ cols:['檢舉時間／單號','檢舉類型','被檢舉對象','檢舉人與補充截圖','歷史違規','快捷操作'],
+ sort:(a,b)=>(HIGH_RP.includes(b.type)?1:0)-(HIGH_RP.includes(a.type)?1:0),
+ rows:[
+  {id:'RP-1128-041',tab:'待處理',t:'11/28 10:20',type:'盜圖',k:'bag',c:'#6B4A2B',obj:'LV Neverfull MM',seller:'個人賣家 0577',who:'名品小舖',shots:1,vio:0},
+  {id:'RP-1128-044',tab:'待處理',t:'11/28 10:51',type:'疑似仿冒',k:'bag',c:'#A0652E',obj:'Hermès Birkin 25 金扣',seller:'xx 精品',who:'會員 0042',shots:2,vio:2},
+  {id:'RP-1128-043',tab:'待處理',t:'11/28 10:33',type:'導外 LINE',k:null,obj:'賣家「名牌小倉庫」',seller:'名牌小倉庫',who:'會員 0118',shots:3,vio:1},
+  {id:'RP-1128-039',tab:'待處理',t:'11/28 09:12',type:'違禁品',k:'bag',c:'#3B3B2F',obj:'鱷魚皮手拿包（未附 CITES 證明）',seller:'個人賣家 0602',who:'系統巡檢',shots:0,vio:0},
+  {id:'RP-1127-030',tab:'檢舉不成立',t:'11/27 15:40',type:'盜圖',k:'wallet',c:'#6B4A2B',obj:'LV 拉鍊長夾',seller:'個人賣家 0441',who:'會員 0209',shots:1,vio:0}],
+ cell:r=>{const h=HIGH_RP.includes(r.type);return [`<span class="num">${r.t}</span><span class="sub2 mono">${r.id}</span>`,
+  `<span class="tg" style="${h?'background:var(--red);color:#fff;font-weight:700':''}">${h?'▲ ':''}${r.type}</span>`,
+  r.k?`<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,38)}<div><b>${r.obj}</b><span class="sub2">${r.seller}</span></div></div>`:`<b>${r.obj}</b>`,
+  `${r.who}${r.shots?`<span class="sub2"><a class="lnk" data-gdw="report|${r.id}">📎 ${r.shots} 張截圖</a></span>`:'<span class="sub2">無附圖</span>'}`,
+  `<span style="${r.vio?'color:var(--red-d);font-weight:700':'color:var(--text-3)'}">累計 ${r.vio} 次</span>`,
+  r.tab==='待處理'?`<div style="display:flex;gap:4px"><button class="btn sm pri" data-gdw="report|${r.id}">檢視並處置</button>${btnQA('report',r.id,'忽略（不成立）')}</div>`:`<button class="btn sm line" data-gdw="report|${r.id}">檢視</button>`];},
+ rowCls:r=>HIGH_RP.includes(r.type)&&r.tab==='待處理'?'hot':'',
+ acts:{'忽略（不成立）':{to:'檢舉不成立',reason:true},'下架商品並警告':{to:'已下架／懲處',reason:true},'凍結帳號':{to:'已下架／懲處',reason:true},'駁回檢舉':{to:'檢舉不成立',reason:true}},
+ dw:r=>({w:'w760',h:dwHead('檢舉處置｜'+r.id,`<span class="tg" style="${HIGH_RP.includes(r.type)?'background:var(--red);color:#fff':''}">${r.type}</span><span class="sub2" style="margin:0">歷史違規 ${r.vio} 次</span>`)+`<div class="dw-b"><div class="grid2">
+  <div class="sect"><h4>被檢舉商品原圖與文案</h4><div class="card" style="padding:12px">${r.k?thumb(r.k,r.c,120):'<div class="doc" style="height:120px"><span>賣家主頁</span></div>'}<p style="font-size:13px;margin-top:8px;line-height:1.7"><b>${r.obj}</b><br>${r.type==='疑似仿冒'?`全新未使用，${hit('1:1 專櫃品質')}，附盒附袋，${hit('不提供購買證明')}。`:r.type==='導外 LINE'?`商品很多，私訊 ${hit('LINE：bagstore88')} 看更多，${hit('匯款再折 5%')}`:'商品描述與照片請見原頁面'}</p></div></div>
+  <div class="sect"><h4>檢舉人截圖與說明</h4><div class="card" style="padding:12px"><div style="display:grid;grid-template-columns:repeat(${Math.max(r.shots,1)},1fr);gap:6px">${Array.from({length:Math.max(r.shots,1)},(_,i)=>`<div class="doc" style="height:96px;background:#F5F5F5"><span>${r.shots?'截圖 '+(i+1):'無附圖'}</span></div>`).join('')}</div>
+   <p style="font-size:13px;margin-top:8px;line-height:1.7">檢舉人：${r.who}<br>「${r.type==='疑似仿冒'?'五金刻印字體跟正品不同，價格只有市價 4 成。':r.type==='導外 LINE'?'賣家在聊聊叫我加 LINE 私下匯款。':'這是我拍的照片，被直接拿去用。'}」</p></div></div></div></div>
+  <div class="dw-f"><div class="bigbtns"><button class="btn danger" data-qa="report|${r.id}|下架商品並警告">下架商品並警告</button><button class="btn danger" style="background:var(--red);color:#fff" data-qa="report|${r.id}|凍結帳號">凍結帳號</button><button class="btn line" data-qa="report|${r.id}|駁回檢舉">駁回檢舉</button></div></div>`})};
+
+/* ---------- 4. 訊息審核 ---------- */
+GP.msgmod={title:'跳單訊息攔截',desc:'攔截在聊聊中交換 LINE、手機、銀行帳號的私下交易（跳單）與詐騙連結',mod:'信用風控模組',
+ tabs:[['高風險攔截',7],['已放行',120],['已警告／禁言',19]],
+ filters:`<select class="f-sel"><option>命中類型：全部</option><option>LINE／IG</option><option>手機號碼</option><option>銀行帳號</option><option>可疑連結</option></select><label class="f-inp">🔍<input placeholder="會員、商品、關鍵字…"></label>`,
+ cols:['發送時間','發送者 → 接收者','關聯商品','原始訊息（命中紅底）','系統處置','快捷操作'],
+ rows:[
+  {id:'MS-1128-101',tab:'高風險攔截',t:'11/28 10:52',from:'會員 0118',fr:'買家',to:'名品小舖',tr:'賣家',k:'bag',c:'#26272B',p:'Chanel CF25',amt:268000,msg:`可以${hit('加我賴 abc123')}嗎？私下${hit('匯款給我算便宜')}`,st:'已自動屏蔽該則訊息'},
+  {id:'MS-1128-099',tab:'高風險攔截',t:'11/28 10:31',from:'東京中古屋',fr:'賣家',to:'會員 0209',tr:'買家',k:'watch',c:'#1F6F4A',p:'Rolex 綠水鬼',amt:420399,msg:`直接${hit('轉帳 822-****-4410')}，免手續費`,st:'已自動屏蔽該則訊息'},
+  {id:'MS-1128-097',tab:'高風險攔截',t:'11/28 09:58',from:'個人賣家 0577',fr:'賣家',to:'會員 0042',tr:'買家',k:'wallet',c:'#6B4A2B',p:'LV 拉鍊長夾',amt:18500,msg:`我 IG ${hit('@lux_bag_tw')} 有更多實拍照`,st:'待人工確認'},
+  {id:'MS-1128-095',tab:'高風險攔截',t:'11/28 09:20',from:'會員 0399',fr:'買家',to:'錶藏',tr:'賣家',k:'watch',c:'#202A44',p:'Rolex Explorer',amt:268000,msg:`點這個付款比較快 ${hit('bit.ly/3xYz9')}`,st:'已自動屏蔽該則訊息'},
+  {id:'MS-1128-090',tab:'已放行',t:'11/28 08:40',from:'會員 0042',fr:'買家',to:'名品小舖',tr:'賣家',k:'bag',c:'#26272B',p:'Chanel CF25',amt:268000,msg:`請問有${hit('購買證明')}嗎？`,st:'人工放行'}],
+ cell:r=>[`<span class="num">${r.t}</span><span class="sub2 mono">${r.id}</span>`,
+  `${r.from}<span class="tg" style="margin-left:4px">${r.fr}</span><span class="sub2">→ ${r.to}（${r.tr}）</span>`,
+  `<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,34)}<div>${r.p}<span class="sub2 amt" style="font-weight:600">${money(r.amt)}</span></div></div>`,
+  `<div style="max-width:300px;line-height:1.7">${r.msg}</div>`,
+  `<span class="pill ${r.st.includes('屏蔽')?'p-r':r.st.includes('待')?'p-a':'p-g'}">${r.st}</span>`,
+  r.tab==='高風險攔截'?`<div style="display:flex;flex-direction:column;gap:4px">${btnQA('msgmod',r.id,'維持屏蔽並發警告','danger')}${btnQA('msgmod',r.id,'無害放行','ok')}</div>`:`<button class="btn sm line" data-gdw="msgmod|${r.id}">檢視</button>`],
+ acts:{'維持屏蔽並發警告':{to:'已警告／禁言',msg:'已維持屏蔽，雙方收到平台警告'},'無害放行':{to:'已放行',msg:'訊息已送達接收者'}},
+ dw:r=>({w:'',h:dwHead('訊息審核｜'+r.id)+`<div class="dw-b"><div class="sect"><h4>對話前後文</h4><div class="tl">
+  <div class="msg"><span class="av" style="background:#4C7BC0">${r.to[0]}</span><div class="bub">這個還在，今天可以出貨</div><time>${r.t.slice(-5)}</time></div>
+  <div class="msg me"><span class="av" style="background:#8B6FB6">${r.from[0]}</span><div class="bub" style="background:#fff;color:var(--text);border-color:#F5C2C3">${r.msg}</div><time>${r.t.slice(-5)}</time></div>
+  <div class="sysline">${r.st}</div></div></div></div>`+(r.tab==='高風險攔截'?foot('msgmod',r.id,[['無害放行','ok'],['維持屏蔽並發警告','danger']]):'')})};
+
+/* ---------- 5. 委託寄賣 ---------- */
+GP.consign={title:'委託寄賣',desc:'賣家寄件到平台：拍照、鑑定、定價、上架與代售',mod:'訂單系統',
+ tabs:[['待收件開箱',8],['鑑定與估價中',14],['待賣家確認報價',6],['已上架代售',95],['退回寄還',3]],red:['鑑定與估價中'],
+ filters:`<label class="f-inp">🔍<input placeholder="寄賣單號、物流單號、寄賣人…"></label><select class="f-sel"><option>品牌：全部</option><option>Chanel</option><option>Hermès</option><option>Rolex</option></select><label class="f-sel" style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="cbx">只看超過 2 天未報價</label>`,
+ cols:['寄賣單號／進件物流','寄賣人','申報品牌與品項','期望價 vs. 建議售價','階段與停留天數','快捷操作'],
+ rows:[
+  {id:'CS-1128-08',tab:'待收件開箱',lin:'黑貓 9021-5511',own:'林小姐',k:'bag',c:'#26272B',item:'Chanel CF25 黑金牛皮',exp:260000,sug:0,d:1},
+  {id:'CS-1127-07',tab:'待收件開箱',lin:'新竹 6610-8802',own:'王先生',k:'watch',c:'#2A3F66',item:'Rolex Datejust 41 藍面',exp:380000,sug:0,d:2},
+  {id:'CS-1126-05',tab:'鑑定與估價中',lin:'黑貓 9011-3320',own:'陳小姐',k:'bag',c:'#C9A36B',item:'Hermès Picotin 18 大象灰',exp:128000,sug:0,d:3},
+  {id:'CS-1126-04',tab:'鑑定與估價中',lin:'7-11 F9921034',own:'個人賣家 0388',k:'bag',c:'#6B4A2B',item:'LV Speedy 25 老花',exp:38000,sug:0,d:1},
+  {id:'CS-1125-03',tab:'待賣家確認報價',lin:'黑貓 9001-6612',own:'黃小姐',k:'bag',c:'#202A44',item:'Dior Saddle 藍色 Oblique',exp:95000,sug:88000,d:2},
+  {id:'CS-1120-01',tab:'已上架代售',lin:'黑貓 8990-1101',own:'吳先生',k:'watch',c:'#B8973E',item:'Cartier Tank Must 大型',exp:98000,sug:96000,d:8},
+  {id:'CS-1119-00',tab:'退回寄還',lin:'新竹 6600-2210',own:'個人賣家 0602',k:'bag',c:'#2F3B2F',item:'Gucci Jackie 1961',exp:45000,sug:0,d:0}],
+ cell:r=>[`<span class="mono">${r.id}</span><span class="sub2">${r.lin}</span>`,r.own,
+  `<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,38)}<b>${r.item}</b></div>`,
+  `<span class="num">期望 ${money(r.exp)}</span><span class="sub2 num" style="${r.sug?'color:var(--brand);font-weight:600':''}">建議 ${r.sug?money(r.sug):'—（待估價）'}</span>`,
+  `${pillOf(r.tab)}<span class="sub2 ${r.tab==='鑑定與估價中'&&r.d>2?'warnTxt':''}">停留 ${r.d} 天${r.tab==='鑑定與估價中'&&r.d>2?'・超過 2 天未報價':''}</span>`,
+  r.tab==='待收件開箱'?btnQA('consign',r.id,'點收開箱','pri'):r.tab==='鑑定與估價中'?`<button class="btn sm pri" data-gdw="consign|${r.id}">填寫鑑定與報價</button>`:`<button class="btn sm line" data-gdw="consign|${r.id}">檢視</button>`],
+ acts:{'點收開箱':{to:'鑑定與估價中',fx:r=>r.d=0,msg:'已點收，進入鑑定與估價'},'發送報價確認通知':{to:'待賣家確認報價',fx:r=>{const v=+($('#cPrice')||{}).value;if(v)r.sug=v;r.d=0;},msg:'已發送報價確認通知給賣家'},'轉為正式上架':{to:'已上架代售',msg:'已轉為正式上架商品'},'鑑定不通過退回':{to:'退回寄還',reason:true}},
+ dw:r=>{const p=r.sug||Math.round(r.exp*0.93/1000)*1000;return {w:'w760',h:dwHead('寄賣鑑定與報價｜'+r.id,pillOf(r.tab))+`<div class="dw-b">
+  <div class="sect"><div class="kv4"><div>寄賣人<b>${r.own}</b></div><div>申報品項<b style="font-size:12.5px">${r.item}</b></div><div>賣家期望價<b>${money(r.exp)}</b></div><div>進件物流<b style="font-size:12.5px">${r.lin}</b></div></div></div>
+  <div class="sect"><h4>入庫實拍上傳</h4><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${['正面','背面','側邊','五金','內裡','序號'].map(x=>`<div class="up" data-up>＋<br>${x}</div>`).join('')}</div></div>
+  <div class="grid2"><div class="sect"><h4>鑑定與成色</h4><div class="verdict" style="margin-bottom:10px"><label><input type="radio" name="cv" checked>真品</label><label><input type="radio" name="cv">非真品</label><label><input type="radio" name="cv">需送外部鑑定</label></div>
+   <select class="f-sel" style="width:100%"><option>成色評級：A 級（近全新，無明顯使用痕跡）</option><option>S 級（全新未使用）</option><option>AB 級</option><option>B 級</option><option>C 級</option></select></div>
+   <div class="sect"><h4>平台建議售價與抽成試算</h4><div style="display:flex;align-items:center;gap:8px;font-size:13px">建議售價 NT$ <input class="tm num" id="cPrice" value="${p}" style="width:130px;text-align:right"></div>
+    <div id="cCalc" class="calc">${calcConsign(p)}</div></div></div></div>`+
+  foot('consign',r.id,r.tab==='鑑定與估價中'?[['鑑定不通過退回','danger'],['發送報價確認通知','pri']]:r.tab==='待賣家確認報價'?[['轉為正式上架','pri']]:[])};}};
+function calcConsign(p){p=+p||0;const fee=Math.round(p*0.15),auth=399;return `<dl class="kv" style="margin-top:8px"><dt>寄賣抽成 15%</dt><dd class="num">−${money(fee)}</dd><dt>鑑定費</dt><dd class="num">−${money(auth)}</dd><dt><b>賣家實拿</b></dt><dd class="amt" style="color:var(--brand)">${money(p-fee-auth)}</dd></dl>`;}
+
+/* ---------- 6. 海外採購 ---------- */
+GP.overseas={title:'海外採購',desc:'日本、歐洲中古精品採購與代購；匯率 JPY 0.214／EUR 34.6（今天 09:00 自動更新）',mod:'訂單系統',
+ tabs:[['待海外下單',4],['海外已採購／集運中',16],['海關清關中',3],['已抵台待鑑定入庫',5]],
+ filters:`<select class="f-sel"><option>來源站點：全部</option><option>日本 Rakuten</option><option>日本 Komehyo</option><option>法國 Vestiaire</option></select><label class="f-inp">🔍<input placeholder="採購單號、買家訂單、物流單號…"></label><label class="f-sel" style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="cbx">只看延誤</label>`,
+ cols:['採購單號／買家訂單','商品資訊','原幣成本 vs. 台幣售價','國際物流追蹤','預計抵台','快捷操作'],
+ rows:[
+  {id:'OS-1128-12',ord:'OD202611110',site:'日本 Rakuten',k:'bag',c:'#26272B',item:'Chanel Boy Bag 中號',cur:'¥',orig:680000,rate:0.214,sale:178000,trk:'—',eta:'12/06',late:false,tab:'待海外下單'},
+  {id:'OS-1128-11',ord:'OD202611108',site:'法國 Vestiaire',k:'bag',c:'#A0652E',item:'Hermès Evelyne 29 金棕',cur:'€',orig:2350,rate:34.6,sale:98000,trk:'—',eta:'12/08',late:false,tab:'待海外下單'},
+  {id:'OS-1125-09',ord:'OD202611082',site:'日本 2nd Street',k:'bag',c:'#6B4A2B',item:'LV Alma BB 老花',cur:'¥',orig:152000,rate:0.214,sale:42000,trk:'DHL 1234567890',eta:'11/30',late:false,tab:'海外已採購／集運中'},
+  {id:'OS-1124-08',ord:'OD202611077',site:'日本 Komehyo',k:'watch',c:'#202A44',item:'Rolex Explorer 124270',cur:'¥',orig:1280000,rate:0.214,sale:318000,trk:'EMS EJ123456789JP',eta:'11/27',late:true,tab:'海外已採購／集運中'},
+  {id:'OS-1122-06',ord:'OD202611066',site:'法國 Vestiaire',k:'bag',c:'#202A44',item:'Dior Book Tote 中號',cur:'€',orig:1980,rate:34.6,sale:86000,trk:'DHL 9876543210',eta:'11/29',late:false,tab:'海關清關中'},
+  {id:'OS-1120-05',ord:'OD202611058',site:'日本 Rakuten',k:'watch',c:'#B8973E',item:'Cartier Ballon Bleu 36',cur:'¥',orig:520000,rate:0.214,sale:139000,trk:'EMS EJ998877665JP',eta:'11/26',late:false,tab:'已抵台待鑑定入庫'}],
+ cell:r=>{const cost=Math.round(r.orig*r.rate),ship=Math.round(cost*0.06),m=r.sale-cost-ship;return [`<span class="mono">${r.id}</span><span class="sub2 mono">${r.ord}</span>`,
+  `<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,38)}<div><span class="tg" style="background:var(--blue-soft);color:var(--blue)">${r.site}</span><b style="display:block">${r.item}</b></div></div>`,
+  `<span class="num">${r.cur} ${r.orig.toLocaleString()} ≈ ${money(cost)}</span><span class="sub2 num">售價 ${money(r.sale)}・預估毛利 <b style="color:${m>0?'#15803D':'var(--red-d)'}">${money(m)}（${Math.round(m/r.sale*100)}%）</b></span>`,
+  r.trk==='—'?'<span style="color:var(--text-3)">尚未出貨</span>':`<a class="lnk" data-trk="${r.trk}">${r.trk} ↗</a>`,
+  `<span class="${r.late?'warnTxt':''}">${r.eta}${r.late?'<span class="sub2 warnTxt">已延誤 1 天</span>':''}</span>`,
+  r.tab==='已抵台待鑑定入庫'?btnQA('overseas',r.id,'抵台轉入鑑定','pri'):`<button class="btn sm line" data-gdw="overseas|${r.id}">更新採購／物流進度</button>`];},
+ acts:{'推進到下一階段':{next:true},'抵台轉入鑑定':{to:'__done',msg:'已轉入「訂單與鑑定」待開箱入庫'}},
+ dw:r=>{const cost=Math.round(r.orig*r.rate),ship=Math.round(cost*0.06),tax=Math.round(cost*0.05);const steps=['待海外下單','海外已採購／集運中','海關清關中','已抵台待鑑定入庫'],ci=steps.indexOf(r.tab);
+  return {w:'',h:dwHead('海外採購｜'+r.id,pillOf(r.tab))+`<div class="dw-b">
+  <div class="sect"><h4>進度</h4><div class="prog">${steps.map((s,i)=>`<div class="${i<ci?'done':i===ci?'on':''}"><span>${i<ci?'✓':i+1}</span>${s}</div>`).join('')}</div></div>
+  <div class="grid2"><div class="sect"><h4>成本試算</h4><dl class="kv"><dt>原幣成本</dt><dd class="num">${r.cur} ${r.orig.toLocaleString()}</dd><dt>匯率</dt><dd class="num">${r.rate}</dd><dt>台幣成本</dt><dd class="num">${money(cost)}</dd><dt>國際運費</dt><dd class="num">${money(ship)}</dd><dt>預估關稅</dt><dd class="num">${money(tax)}</dd><dt><b>預估毛利</b></dt><dd class="amt" style="color:#15803D">${money(r.sale-cost-ship-tax)}</dd></dl></div>
+  <div class="sect"><h4>更新物流</h4><select class="f-sel" style="width:100%;margin-bottom:8px"><option>物流商：DHL</option><option>EMS</option><option>FedEx</option></select><input class="tm" style="width:100%;margin-bottom:8px" placeholder="追蹤單號" value="${r.trk==='—'?'':r.trk.split(' ')[1]}"><input class="tm" type="date" style="width:100%"></div></div></div>`+
+  foot('overseas',r.id,ci<3?[['推進到下一階段','pri']]:[['抵台轉入鑑定','pri']])};}};
+
+/* ---------- 7. 拍賣管理 ---------- */
+const T0=Date.now();
+GP.auction={title:'拍賣管理',desc:'一眼掌握即將結標、流標與得標後未付款；倒數 1 小時內紅字閃爍',mod:'訂單系統',
+ tabs:[['競標進行中',18],['即將開始',10],['已結標待付款',4],['流標／已結束',85]],red:['已結標待付款'],
+ filters:`<label class="f-inp">🔍<input placeholder="場次、商品、出價者…"></label><select class="f-sel"><option>排序：最快結標</option><option>出價次數</option></select>`,
+ cols:['場次／商品','起標價／目前最高出價','目前最高出價者','剩餘時間','底價','快捷操作'],
+ rows:[
+  {id:'AU-S12-01',tab:'競標進行中',k:'bag',c:'#C9A36B',item:'Hermès Kelly 28 金扣',start:300000,cur:486500,bids:23,who:'lux***88',dep:true,end:T0+42*60e3,reserve:true},
+  {id:'AU-S12-02',tab:'競標進行中',k:'bag',c:'#26272B',item:'Chanel 19 Bag 大號',start:80000,cur:128000,bids:11,who:'mei***12',dep:true,end:T0+(3*60+15)*60e3,reserve:false},
+  {id:'AU-S12-03',tab:'競標進行中',k:'watch',c:'#1C1C1C',item:'Rolex Daytona 116500LN',start:600000,cur:945000,bids:31,who:'watch***',dep:false,end:T0+28*3600e3,reserve:true},
+  {id:'AU-S12-04',tab:'即將開始',k:'bag',c:'#6B4A2B',item:'LV Capucines MM',start:90000,cur:0,bids:0,who:'—',dep:false,end:T0+2*3600e3,reserve:false},
+  {id:'AU-S11-07',tab:'已結標待付款',k:'ring',c:'#C98F6B',item:'Cartier Juste un Clou 手環',start:150000,cur:238000,bids:17,who:'amy***',dep:true,end:T0+18*3600e3,reserve:true,pay:true},
+  {id:'AU-S11-05',tab:'流標／已結束',k:'bag',c:'#202A44',item:'Dior Lady Dior 中號',start:150000,cur:132000,bids:6,who:'kev***',dep:true,end:T0-2*3600e3,reserve:false}],
+ cell:r=>[`<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,40)}<div><b>${r.item}</b><span class="sub2 mono">${r.id}</span></div></div>`,
+  `<span class="sub2 num" style="margin:0">起標 ${money(r.start)}</span>${r.cur?`<span class="amt" style="font-size:15px">${money(r.cur)}</span> <span style="font-size:12px;color:var(--text-3)">（${r.bids} 次出價）</span>`:'<span style="color:var(--text-3)">尚未開始</span>'}`,
+  r.who==='—'?'—':`${r.who}<span class="sub2" style="color:${r.dep?'#15803D':'var(--red-d)'}">${r.dep?'已繳保證金 ✓':'未繳保證金 ⚠'}</span>`,
+  r.tab==='流標／已結束'?'已結束':`<span class="cd" data-end="${r.end}" data-label="${r.tab==='即將開始'?'開始於':r.pay?'付款期限':'結標'}"></span>`,
+  r.cur?(r.reserve?'<span class="pill p-g">已達底價 ✓</span>':'<span class="pill p-n">未達底價</span>'):'—',
+  `<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm line" data-gdw="auction|${r.id}">檢視出價紀錄</button>${r.pay?btnQA('auction',r.id,'催繳提醒','danger'):''}${r.tab==='流標／已結束'?btnQA('auction',r.id,'流標重拍','pri'):''}</div>`],
+ acts:{'催繳提醒':{msg:'已發送催繳提醒（站內＋簡訊）'},'流標重拍':{to:'即將開始',fx:r=>{r.end=Date.now()+86400e3;r.cur=0;r.bids=0;r.who='—';},msg:'已建立重拍場次，明天開始'}},
+ dw:r=>({w:'',h:dwHead('出價紀錄｜'+r.item,`<span class="mono" style="font-size:12px;color:var(--text-3)">${r.id}</span>`)+`<div class="dw-b">
+  <div class="sect"><div class="kv4"><div>起標價<b>${money(r.start)}</b></div><div>目前最高<b>${r.cur?money(r.cur):'—'}</b></div><div>出價次數<b>${r.bids}</b></div><div>底價<b>${r.reserve?'已達 ✓':'未達'}</b></div></div></div>
+  <div class="sect"><table class="tbl"><thead><tr><th>時間</th><th>出價者</th><th class="r">金額</th><th>保證金</th></tr></thead><tbody>${r.bids?Array.from({length:Math.min(r.bids,6)},(_,i)=>`<tr><td class="num">11/28 ${String(10-i).padStart(2,'0')}:${String(52-i*7).padStart(2,'0')}</td><td>${i===0?r.who:['mei***12','tw***77','vip***03','abc***','lux***88'][i%5]}</td><td class="r amt">${money(r.cur-i*Math.round((r.cur-r.start)/Math.max(r.bids,1)))}</td><td>${i===0&&!r.dep?'<span class="warnTxt">未繳</span>':'✓'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">尚無出價</td></tr>'}</tbody></table></div></div>`+
+  foot('auction',r.id,r.pay?[['催繳提醒','danger']]:r.tab==='流標／已結束'?[['流標重拍','pri']]:[])})};
+
+/* ---------- 8. 金流對帳 ---------- */
+GP.recon={title:'金流對帳',desc:'每天早上 5 分鐘：確認金流商實收與平台訂單一致，只看異常',mod:'財務模組',
+ tabs:[['差異待處理',2],['已自動平帳',412],['退款對帳',6]],red:['差異待處理'],
+ top:()=>{const n=GP.recon.base['差異待處理'];return `<div class="kpis" style="grid-template-columns:repeat(3,1fr)" data-block="金流對帳｜摘要卡">
+  ${kpi(I.cart,'var(--brand-soft)','var(--brand)','昨日系統訂單總額','NT$ 2,384,600','11/27・138 筆')}
+  ${kpi(I.money,'var(--blue-soft)','var(--blue)','金流商實收總額',n?'NT$ 2,365,950':'NT$ 2,384,600','綠界・藍新・LINE Pay・銀角')}
+  <div class="kpi ${n?'warn':''}"><span class="ki" style="background:${n?'var(--red-soft)':'var(--green-soft)'};color:${n?'var(--red)':'var(--green)'}"><span class="lamp ${n?'r':'g'}"></span></span><div><small>對帳差異筆數</small><b style="color:${n?'var(--red)':'#15803D'}">${n} 筆</b><em>${n?'紅燈：請處理下方差異':'綠燈：全部平帳'}</em></div></div></div>`;},
+ filters:`<select class="f-sel"><option>交易日期：昨天（11/27）</option><option>近 7 天</option></select><select class="f-sel"><option>支付通道：全部</option><option>信用卡</option><option>LINE Pay</option><option>ATM 轉帳</option><option>銀角零卡</option></select>`,
+ cols:['交易日期／金流商單號','平台訂單','支付通道','應收 vs. 實收','差異原因診斷','快捷操作'],
+ rows:[
+  {id:'RC-1127-001',tab:'差異待處理',d:'11/27',gw:'綠界 2311270912345',ord:'OD202611092',ch:'信用卡',due:32000,got:31850,why:'手續費費率誤差（應 2.0%，實扣 2.47%）'},
+  {id:'RC-1127-002',tab:'差異待處理',d:'11/27',gw:'LINE Pay 20261127009812',ord:'OD202611095',ch:'LINE Pay',due:18500,got:0,why:'金流掉單（買家已扣款，未回傳平台）'},
+  {id:'RC-1127-010',tab:'退款對帳',d:'11/27',gw:'藍新 MPG1127556',ord:'OD202611060',ch:'信用卡',due:-210000,got:-210000,why:'全額退款已同步'},
+  {id:'RC-1127-003',tab:'已自動平帳',d:'11/27',gw:'銀角 YJ1127001',ord:'OD202611101',ch:'銀角零卡',due:185000,got:185000,why:'—'}],
+ cell:r=>{const df=r.got-r.due;return [`<span class="num">${r.d}</span><span class="sub2 mono">${r.gw}</span>`,`<span class="mono">${r.ord}</span>`,`<span class="tg">${r.ch}</span>`,
+  `<span class="num">應收 ${money(r.due)}</span><span class="sub2 num">實收 ${money(r.got)}${df?` <b class="warnTxt" style="font-size:13px">${df<0?'−':'+'}${money(Math.abs(df))}</b>`:''}</span>`,
+  `<span style="${df?'color:var(--red-d)':'color:var(--text-3)'}">${r.why}</span>`,
+  r.tab==='差異待處理'?`<div style="display:flex;flex-direction:column;gap:4px">${btnQA('recon',r.id,'一鍵平帳（補單／調帳）','pri')}<button class="btn sm line" data-gdw="recon|${r.id}">明細</button></div>`:`<button class="btn sm line" data-toast="已匯出對帳單 ${r.id}（示意）">匯出對帳單</button>`];},
+ acts:{'一鍵平帳（補單／調帳）':{to:'已自動平帳',reason:true,msg:'已平帳，差異筆數更新'}},
+ dw:r=>({w:'w420',h:dwHead('對帳明細｜'+r.id)+`<div class="dw-b"><div class="sect"><dl class="kv"><dt>金流商單號</dt><dd class="mono">${r.gw}</dd><dt>平台訂單</dt><dd class="mono">${r.ord}</dd><dt>通道</dt><dd>${r.ch}</dd><dt>平台應收</dt><dd class="amt">${money(r.due)}</dd><dt>金流實收</dt><dd class="amt">${money(r.got)}</dd><dt>差額</dt><dd class="amt warnTxt">${money(r.got-r.due)}</dd></dl></div>
+  <div class="sect"><h4>系統診斷</h4><p style="font-size:13px;line-height:1.7">${r.why}<br><span style="color:var(--text-3)">建議處理：${r.got===0?'向金流商補單查詢，確認後補登付款。':'以實收金額調帳，差額計入金流手續費成本。'}</span></p></div></div>`+(r.tab==='差異待處理'?foot('recon',r.id,[['一鍵平帳（補單／調帳）','pri']]):'')})};
+
+/* ---------- 9. 提領撥款 ---------- */
+GP.withdraw={title:'提領撥款',desc:'賣家錢包提領到銀行；有退貨爭議的提領不能勾選，避免先撥款後退款',mod:'財務模組',
+ tabs:[['待審核撥款',11],['銀行匯款處理中',5],['已完成撥款',290],['風控凍結',2]],red:['風控凍結'],
+ filters:`<label class="f-inp">🔍<input placeholder="提領單號、賣家名稱…"></label><select class="f-sel"><option>申請日期：近 7 天</option></select>`,
+ batch:rows=>{const sel=GP.withdraw.rows.filter(r=>V.wsel.has(r.id));const tot=sel.reduce((a,r)=>a+r.amt-r.fee,0);
+  return `<div class="batchbar ${sel.length?'lit':''}"><span>已勾選 <b>${sel.length}</b> 筆・實匯淨額 <b>${money(tot)}</b></span><span style="flex:1"></span><button class="btn pri sm" data-wd="file" ${sel.length?'':'disabled'}>產生網銀整批轉帳檔（TXT/CSV）</button><button class="btn line sm" data-wd="mark" ${sel.length?'':'disabled'}>批次標記已匯款</button></div>`;},
+ cols:['提領單號與申請時間','賣家資訊','收款銀行與帳號','提領金額／手續費／實匯淨額','風控檢核','快捷操作'],
+ rows:[
+  {id:'W-1128-031',tab:'待審核撥款',t:'11/28 09:40',name:'名品小舖',warn:false,bank:'812 台新',tail:'56231',full:'812-2001-0056-231',amt:166101,fee:15,ok:true},
+  {id:'W-1128-030',tab:'待審核撥款',t:'11/28 09:12',name:'錶藏',warn:false,bank:'013 國泰',tail:'88901',full:'013-0302-1188-901',amt:287601,fee:15,ok:true},
+  {id:'W-1128-029',tab:'待審核撥款',t:'11/28 08:50',name:'個人賣家 0102',warn:true,bank:'812 台新',tail:'44102',full:'812-1990-0244-102',amt:188601,fee:15,ok:false},
+  {id:'W-1128-028',tab:'待審核撥款',t:'11/27 22:10',name:'Lux 選物',warn:false,bank:'808 玉山',tail:'00981',full:'808-0918-0000-981',amt:96000,fee:15,ok:true},
+  {id:'W-1128-027',tab:'待審核撥款',t:'11/27 20:31',name:'個人賣家 0441',warn:false,bank:'822 中信',tail:'55210',full:'822-5401-0355-210',amt:16251,fee:15,ok:true},
+  {id:'W-1127-020',tab:'銀行匯款處理中',t:'11/27 10:00',name:'東京中古屋',warn:false,bank:'700 郵局',tail:'77310',full:'700-0011-2277-310',amt:52000,fee:0,ok:true,batch:'WB-20261127-01'},
+  {id:'W-1126-011',tab:'已完成撥款',t:'11/26 09:00',name:'錶藏',warn:false,bank:'013 國泰',tail:'88901',full:'013-0302-1188-901',amt:268000,fee:15,ok:true,batch:'WB-20261126-01'},
+  {id:'W-1125-007',tab:'風控凍結',t:'11/25 18:00',name:'會員 0331',warn:true,bank:'700 郵局',tail:'31331',full:'700-0331-0033-131',amt:42000,fee:15,ok:false,note:'同裝置多帳號'}],
+ cell:r=>{const can=r.ok&&['待審核撥款','銀行匯款處理中'].includes(r.tab);return [
+  `<div style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="cbx" data-wsel="${r.id}" ${can?'':'disabled'} ${V.wsel.has(r.id)?'checked':''} title="${r.ok?'':'有爭議，不能勾選'}"><div><span class="mono">${r.id}</span><span class="sub2">${r.t}${r.batch?'・'+r.batch:''}</span></div></div>`,
+  `<b>${r.name}</b>${r.warn?'<span class="sub2"><span class="lamp r sm"></span> 有未結案爭議</span>':'<span class="sub2"><span class="lamp g sm"></span> 無未結案客訴</span>'}`,
+  `${r.bank}<span class="sub2 mono"><a class="lnk" data-decode="${r.id}" title="點擊解碼核對">•••${r.tail} 🔓</a></span>`,
+  `<span class="sub2 num" style="margin:0">${money(r.amt)} − ${r.fee}</span><span class="amt" style="font-size:16px;color:var(--brand)">${money(r.amt-r.fee)}</span>`,
+  r.ok?'<span class="pill p-g">無爭議訂單 ✓</span>':`<span class="pill p-r">${r.note||'有退貨爭議'} ⚠</span>`,
+  r.tab==='待審核撥款'?`<div style="display:flex;flex-direction:column;gap:4px">${r.ok?btnQA('withdraw',r.id,'單筆核准','ok'):''}${btnQA('withdraw',r.id,'暫停凍結','danger')}</div>`:r.tab==='風控凍結'?btnQA('withdraw',r.id,'解除凍結'):'—'];},
+ acts:{'單筆核准':{to:'銀行匯款處理中',fx:r=>{r.batch='WB-單筆';V.wsel.delete(r.id);},msg:'已核准，進入銀行匯款處理中'},'暫停凍結':{to:'風控凍結',reason:true,fx:(r,why)=>{r.note=why;V.wsel.delete(r.id);}},'解除凍結':{to:'待審核撥款',reason:true,fx:r=>{r.ok=true;r.warn=false;}}}};
+
+/* ---------- 10. 財務報表 ---------- */
+P.finrep=()=>{
+  const f={'本日':1/30,'本週':7/30,'本月':1,'自訂區間':1}[V.frPeriod];
+  const L=[['一般買賣',412,9880000,988000,247000],['委託寄賣',96,5240000,786000,131000],['海外採購',38,2140000,385200,53500],['限時拍賣',18,1360000,136000,34000]].map(x=>[x[0],Math.round(x[1]*f),x[2]*f,x[3]*f,x[4]*f]);
+  const sum=i=>L.reduce((a,x)=>a+x[i],0), M=n=>money(Math.round(n));
+  return head('財務報表','老闆與財務主管一鍵看營收、毛利、抽成與稅務明細',`<div class="seg" style="margin:0">${['本日','本週','本月','自訂區間'].map(p=>`<button class="${V.frPeriod===p?'on':''}" data-frp="${p}">${p}</button>`).join('')}</div><button class="btn pri" data-toast="已匯出 2026 年 11 月月結會計總表.xlsx（示意）">⬇ 匯出月結會計總表（Excel）</button>`)+
+  (V.frPeriod==='自訂區間'?`<div class="card" style="padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;font-size:13px">期間 <input type="date" class="tm" value="2026-11-01"> 至 <input type="date" class="tm" value="2026-11-28"></div>`:'')+
+  `<div class="kpis" data-block="財務報表｜核心經營指標">
+   ${kpi(I.cart,'var(--brand-soft)','var(--brand)','總成交金額（GMV）',M(sum(2)),'較上期 <b style="color:#15803D">▲ 14%</b>')}
+   ${kpi(I.money,'var(--green-soft)','var(--green)','平台實際營收',M(sum(3)),'寄賣抽成＋鑑定費＋海外代購毛利')}
+   ${kpi(I.alert,'var(--red-soft)','var(--red)','退款與退貨金額',M(742000*f),'退貨率 3.9%')}
+   ${kpi(I.lock,'var(--amber-soft)','var(--amber)','應付賣家代收款餘額','NT$ 4,386,200','尚未提領的資金池水位')}</div>
+  <div class="card" data-block="財務報表｜業務別拆帳明細"><div class="card-h">業務別拆帳明細（${V.frPeriod}）</div><div class="tblwrap"><table class="tbl"><thead><tr><th>業務類型</th><th class="r">訂單筆數</th><th class="r">GMV 總額</th><th class="r">平台抽成收入</th><th class="r">金流手續費成本</th><th class="r">淨毛利</th><th>明細</th></tr></thead><tbody>
+  ${L.map(x=>`<tr><td><b>${x[0]}</b></td><td class="r num">${x[1].toLocaleString()}</td><td class="r amt">${M(x[2])}</td><td class="r num">${M(x[3])}</td><td class="r num" style="color:var(--text-3)">−${M(x[4])}</td><td class="r amt" style="color:#15803D">${M(x[3]-x[4])}</td><td><button class="btn sm line" data-toast="已下載「${x[0]}」明細（示意）">⬇ 下載</button></td></tr>`).join('')}
+  <tr style="background:#FAFBFC"><td><b>合計</b></td><td class="r num"><b>${sum(1).toLocaleString()}</b></td><td class="r amt">${M(sum(2))}</td><td class="r amt">${M(sum(3))}</td><td class="r num">−${M(sum(4))}</td><td class="r amt" style="color:#15803D">${M(sum(3)-sum(4))}</td><td></td></tr></tbody></table></div></div>`;
+};
+
+
+/* =====================================================================
+   新大分類（依「後台大分類」PDF）新增的子頁面
+   ===================================================================== */
+const sBar=(n)=>`<div class="sbar"><i style="width:${n}%;background:${n>=80?'var(--green)':n>=60?'var(--amber)':'var(--red)'}"></i></div>`;
+
+/* ---------- 信用風控 › 信用管理 ---------- */
+GP.credit={title:'信用管理',desc:'賣家信用分數與違規處分（假貨、違規上架、跳單）；分數低於 60 自動列入觀察',mod:'信用風控模組',
+ tabs:[['觀察名單',7],['處分中',4],['已停權',12],['信用良好',318]],red:['處分中'],
+ filters:`<label class="f-inp">🔍<input placeholder="賣家名稱、會員編號…"></label><select class="f-sel"><option>違規類型：全部</option><option>賣家假貨</option><option>違規上架</option><option>跳單</option></select>`,
+ cols:['賣家','信用分數','違規紀錄','近 90 天退貨率','目前處分','快捷操作'],
+ rows:[
+  {id:'S-0102',tab:'觀察名單',name:'個人賣家 0102',score:52,fake:1,vio:2,ret:'11%',pen:'—'},
+  {id:'S-0577',tab:'觀察名單',name:'個人賣家 0577',score:58,fake:0,vio:3,ret:'6%',pen:'—'},
+  {id:'S-0602',tab:'觀察名單',name:'個人賣家 0602',score:61,fake:0,vio:1,ret:'4%',pen:'—'},
+  {id:'S-0870',tab:'處分中',name:'xx 精品',score:38,fake:2,vio:1,ret:'18%',pen:'禁止上架 30 天（至 12/20）'},
+  {id:'S-0331',tab:'已停權',name:'會員 0331',score:12,fake:0,vio:4,ret:'—',pen:'永久停權'},
+  {id:'S-0011',tab:'信用良好',name:'名品小舖',score:96,fake:0,vio:0,ret:'2%',pen:'—'}],
+ cell:r=>[`<b>${r.name}</b><span class="sub2 mono">${r.id}</span>`,`<div style="display:flex;align-items:center;gap:8px"><b class="num" style="font-size:16px;color:${r.score>=80?'#15803D':r.score>=60?'var(--amber)':'var(--red-d)'}">${r.score}</b>${sBar(r.score)}</div>`,
+  `<span class="tg" style="${r.fake?'background:var(--red);color:#fff':''}">假貨 ${r.fake} 次</span><span class="tg">違規 ${r.vio} 次</span>`,
+  `<span style="${parseInt(r.ret)>10?'color:var(--red-d);font-weight:700':''}">${r.ret}</span>`,r.pen,
+  r.tab==='觀察名單'?`<div style="display:flex;gap:4px">${btnQA('credit',r.id,'扣分並處分','danger')}${btnQA('credit',r.id,'移出觀察','ok')}</div>`:r.tab==='處分中'?btnQA('credit',r.id,'停權','danger')+' '+btnQA('credit',r.id,'解除處分'):'—'],
+ acts:{'扣分並處分':{to:'處分中',pick:['禁止上架 7 天','禁止上架 30 天','撥款延後 14 天'],fx:(r,why)=>{r.score-=10;r.pen=why.split('：')[0];}},'移出觀察':{to:'信用良好',reason:true},'停權':{to:'已停權',reason:true,fx:r=>r.pen='永久停權'},'解除處分':{to:'觀察名單',reason:true,fx:r=>r.pen='—'}}};
+
+/* ---------- 訂單系統 › 交易訂單模組 ---------- */
+const FLOW=['待發貨','寄往平台','QC 中','鑑定中','轉寄買家','驗收期','已完成／已取消'];
+GP.trade={title:'交易訂單模組',desc:'從下單到完成的全段追蹤；高價值訂單（≥ NT$ 300,000）離開鑑定前需雙人覆核',mod:'訂單系統',
+ tabs:FLOW.map((f,i)=>[f,[12,9,4,6,5,23,1480][i]]),red:['QC 中'],
+ top:()=>{const c=GP.trade.base;return `<div class="flow-bar" data-block="交易訂單｜全段流程">${FLOW.map((f,i)=>`<div class="fb ${V.gTab.trade===f||(!V.gTab.trade&&i===0)?'on':''}" data-flowtab="${f}"><b class="num">${(c[f]||0).toLocaleString()}</b><span>${f}</span>${[1,2].includes(i)?'<em>⚠ 1 筆逾時</em>':''}</div>${i<FLOW.length-1?'<i>➔</i>':''}`).join('')}</div>`;},
+ filters:`<label class="f-inp">🔍<input placeholder="訂單號、商品、買家／賣家…"></label><select class="f-sel"><option>訂單類型：全部</option><option>一般訂單</option><option>高價值訂單（雙人覆核）</option></select><label class="f-sel" style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="cbx">只看 SLA 超時</label>`,
+ cols:['訂單號／類型','商品','買家／賣家','金額','目前階段與 SLA','快捷操作'],
+ rows:[
+  {id:'OD202611120',tab:'待發貨',k:'bag',c:'#26272B',item:'Chanel Classic Flap 中號',buyer:'林小姐',seller:'名品小舖',amt:185000,hv:false,rev:0,sla:'賣家 48 小時內寄出・剩 20 小時',late:false},
+  {id:'OD202611118',tab:'寄往平台',k:'watch',c:'#1F6F4A',item:'Rolex Submariner 126610LV',buyer:'會員 0209',seller:'錶藏',amt:420399,hv:true,rev:0,sla:'物流已 3 天未更新',late:true},
+  {id:'OD202611115',tab:'QC 中',k:'bag',c:'#A0652E',item:'Hermès Birkin 30 金棕',buyer:'王先生',seller:'Lux 選物',amt:680000,hv:true,rev:0,sla:'QC 時限 24 小時・已超過 2 小時',late:true},
+  {id:'OD202611112',tab:'鑑定中',k:'bag',c:'#202A44',item:'Dior Lady Dior 中號',buyer:'陳小姐',seller:'名品小舖',amt:145000,hv:false,rev:0,sla:'鑑定時限剩 30 小時',late:false},
+  {id:'OD202611110',tab:'鑑定中',k:'ring',c:'#C98F6B',item:'Cartier Love 手環 玫瑰金',buyer:'黃小姐',seller:'個人賣家 0102',amt:310000,hv:true,rev:1,sla:'鑑定通過・待第 2 位覆核',late:false},
+  {id:'OD202611101',tab:'轉寄買家',k:'wallet',c:'#6B4A2B',item:'LV Monogram 拉鍊長夾',buyer:'李先生',seller:'個人賣家 0441',amt:18500,hv:false,rev:0,sla:'黑貓 9031-5520 配送中',late:false},
+  {id:'OD202611095',tab:'驗收期',k:'bag',c:'#2F3B2F',item:'Gucci GG Marmont 鏈帶包',buyer:'張小姐',seller:'個人賣家 0388',amt:32000,hv:false,rev:0,sla:'驗收期剩 5 天（11/27 簽收）',late:false},
+  {id:'OD202611080',tab:'已完成／已取消',k:'watch',c:'#202A44',item:'Rolex Explorer 124270',buyer:'會員 0042',seller:'錶藏',amt:268000,hv:false,rev:0,sla:'已完成・11/25 撥款',late:false}],
+ rowCls:r=>r.late?'hot':'',
+ cell:r=>[`<span class="mono">${r.id}</span><span class="sub2">${r.hv?`<span class="tg" style="background:var(--red-soft);color:var(--red-d);font-weight:700">高價值・雙人覆核 ${r.rev}/2</span>`:'<span class="tg">一般訂單</span>'}</span>`,
+  `<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,38)}<b>${r.item}</b></div>`,`買 ${r.buyer}<span class="sub2">賣 ${r.seller}</span>`,`<span class="amt">${money(r.amt)}</span>`,
+  `${pillOf(r.tab)}<span class="sub2 ${r.late?'warnTxt':''}">${r.late?'⏰ ':''}${r.sla}</span>`,
+  r.tab==='已完成／已取消'?`<button class="btn sm line" data-gdw="trade|${r.id}">全段紀錄</button>`:`<div style="display:flex;flex-direction:column;gap:4px">${btnQA('trade',r.id,'推進下一階段','pri')}<button class="btn sm line" data-gdw="trade|${r.id}">全段紀錄</button></div>`],
+ acts:{'推進下一階段':{next:true,check:r=>{if(r.hv&&r.tab==='鑑定中'&&r.rev<2){r.rev++;audit('訂單系統','雙人覆核',r.id,`覆核 ${r.rev-1}/2 → ${r.rev}/2`,S.role);renderContent();toast(r.rev<2?'已完成第 1 位覆核，還需另一位覆核才能出貨':'雙人覆核完成，可推進到轉寄買家');return false;}return true;}},'取消訂單':{to:'已完成／已取消',reason:true}},
+ dw:r=>{const ci=FLOW.indexOf(r.tab),t=['11/26 14:02','11/26 18:40','11/27 10:15','11/27 15:30','11/28 09:10','11/28 11:00','—'];
+  return {w:'',h:dwHead('訂單全段紀錄｜'+r.id,r.hv?'<span class="tg" style="background:var(--red-soft);color:var(--red-d)">高價值・雙人覆核</span>':'')+`<div class="dw-b">
+  <div class="sect"><div class="kv4"><div>商品<b style="font-size:12.5px">${r.item}</b></div><div>金額<b>${money(r.amt)}</b></div><div>買家<b>${r.buyer}</b></div><div>賣家<b>${r.seller}</b></div></div></div>
+  <div class="sect"><h4>全段狀態追蹤</h4><div class="vflow">${FLOW.map((f,i)=>`<div class="${i<ci?'done':i===ci?'on':''}"><span>${i<ci?'✓':i+1}</span><div><b>${f}</b><small>${i<ci?t[i]+'・'+['賣家','物流','倉儲 A','鑑定師 周','倉儲 A','買家','系統'][i]:i===ci?(r.late?'⏰ '+r.sla:r.sla):'—'}</small></div></div>`).join('')}</div></div>
+  ${r.hv?`<div class="sect"><h4>雙人覆核</h4><div class="kv4" style="grid-template-columns:1fr 1fr"><div>覆核人 1<b>${r.rev>=1?'鑑定師 周 ✓':'待覆核'}</b></div><div>覆核人 2<b>${r.rev>=2?'鑑定主管 林 ✓':'待覆核'}</b></div></div></div>`:''}</div>`+
+  (r.tab!=='已完成／已取消'?foot('trade',r.id,[['取消訂單','danger'],['推進下一階段','pri']]):'')};}};
+
+/* ---------- 訂單系統 › 倉儲物流模組 ---------- */
+GP.wh={title:'倉儲物流模組',desc:'平台倉進出：入庫上架位、在庫追蹤、出庫轉寄、遺失／破損異常',mod:'訂單系統',
+ tabs:[['待入庫',6],['在庫',214],['待出庫',5],['異常件',2]],red:['異常件'],
+ filters:`<label class="f-inp">🔍<input placeholder="物流單號、入庫單、SKU、倉位…"></label><select class="f-sel"><option>倉別：台中 A 倉</option><option>台北 B 倉</option></select>`,
+ cols:['物流單／入庫單','商品','倉位','時間','狀態','快捷操作'],
+ rows:[
+  {id:'IN-1130-031',lg:'黑貓 9021-3345',tab:'待入庫',k:'bag',c:'#26272B',item:'Chanel Classic Flap 中號',sku:'JK-BG-0912',loc:'—',t:'今天 09:12 簽收'},
+  {id:'IN-1130-030',lg:'新竹 6610-2231',tab:'待入庫',k:'watch',c:'#1F6F4A',item:'Rolex Submariner',sku:'JK-WT-0456',loc:'—',t:'今天 08:40 簽收'},
+  {id:'ST-0711',lg:'—',tab:'在庫',k:'bag',c:'#A0652E',item:'Hermès Birkin 30 金棕',sku:'JK-BG-0711',loc:'A-保險櫃-02',t:'在庫 3 天'},
+  {id:'ST-0620',lg:'—',tab:'在庫',k:'bag',c:'#202A44',item:'Dior Lady Dior 中號',sku:'JK-BG-0620',loc:'A-03-12',t:'在庫 4 天'},
+  {id:'OUT-1130-012',lg:'待建立',tab:'待出庫',k:'wallet',c:'#6B4A2B',item:'LV Monogram 拉鍊長夾',sku:'JK-WL-0311',loc:'A-05-02',t:'鑑定通過 11/29'},
+  {id:'EX-1129-002',lg:'黑貓 9011-7781',tab:'異常件',k:'bag',c:'#2F3B2F',item:'Gucci Jackie 1961',sku:'JK-BG-0688',loc:'—',t:'物流回報遺失 11/29'}],
+ cell:r=>[`<span class="mono">${r.id}</span><span class="sub2">${r.lg}</span>`,`<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,38)}<div><b>${r.item}</b><span class="sub2 mono">${r.sku}</span></div></div>`,
+  `<span class="mono" style="${r.loc.includes('保險櫃')?'color:var(--red-d);font-weight:700':''}">${r.loc}</span>`,r.t,
+  r.tab==='異常件'?'<span class="pill p-r">物流遺失</span>':pillOf(r.tab==='待入庫'?'待開箱入庫':r.tab==='在庫'?'正常':'可撥款').replace('可撥款','待出庫'),
+  r.tab==='待入庫'?btnQA('wh',r.id,'入庫上架位','pri'):r.tab==='待出庫'?btnQA('wh',r.id,'出庫轉寄','pri'):r.tab==='異常件'?btnQA('wh',r.id,'建立賠償帳務','danger'):btnQA('wh',r.id,'回報異常')],
+ acts:{'入庫上架位':{to:'在庫',pick:['A-01（一般）','A-03（包款）','A-保險櫃（高價值）'],fx:(r,why)=>{r.loc=why.split('（')[0]+'-'+String(Math.floor(Math.random()*20)+1).padStart(2,'0');r.t='在庫 0 天';}},'出庫轉寄':{to:'__done',msg:'已出庫，訂單推進到「轉寄買家」'},'回報異常':{to:'異常件',pick:['破損','遺失','與申報不符']},'建立賠償帳務':{to:'__done',msg:'已建立賠償帳務，請到「財務模組 › 違約與賠償帳務」追蹤'}}};
+
+/* ---------- 客服模組 › 爭議仲裁中心 ---------- */
+GP.arb={title:'爭議仲裁中心',desc:'買賣雙方各自舉證，平台依鑑定報告判決；判決後自動連動退款或撥款',mod:'客服模組',
+ tabs:[['待雙方舉證',5],['仲裁審理中',3],['已判決',96]],red:['仲裁審理中'],
+ filters:`<label class="f-inp">🔍<input placeholder="爭議單、訂單號、會員…"></label><select class="f-sel"><option>爭議類型：全部</option><option>疑似假貨</option><option>與描述不符</option><option>未收到商品</option></select>`,
+ cols:['爭議單／訂單','商品','爭議類型','舉證狀態','判決期限','快捷操作'],
+ rows:[
+  {id:'DP-1130-011',ord:'OD202611087',tab:'仲裁審理中',k:'watch',c:'#1F6F4A',item:'Rolex Submariner 126610LV',amt:420399,type:'與描述不符',b:true,s:true,due:'剩 18 小時',urgent:true},
+  {id:'DP-1129-009',ord:'OD202611033',tab:'仲裁審理中',k:'ring',c:'#C98F6B',item:'Cartier Love 手環',amt:210000,type:'疑似假貨',b:true,s:true,due:'剩 2 天',urgent:false},
+  {id:'DP-1129-008',ord:'OD202611072',tab:'待雙方舉證',k:'bag',c:'#2F3B2F',item:'Gucci GG Marmont',amt:32000,type:'未收到商品',b:true,s:false,due:'賣家舉證剩 30 小時',urgent:false},
+  {id:'DP-1128-006',ord:'OD202611060',tab:'待雙方舉證',k:'bag',c:'#A0652E',item:'Hermès Birkin 30',amt:680000,type:'與描述不符',b:false,s:true,due:'買家舉證剩 10 小時',urgent:true},
+  {id:'DP-1125-002',ord:'OD202611021',tab:'已判決',k:'wallet',c:'#6B4A2B',item:'LV 長夾',amt:18500,type:'與描述不符',b:true,s:true,due:'11/26 判決：部分退款 NT$ 3,000',urgent:false}],
+ cell:r=>[`<span class="mono">${r.id}</span><span class="sub2 mono">${r.ord}</span>`,`<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,38)}<div><b>${r.item}</b><span class="sub2 amt">${money(r.amt)}</span></div></div>`,
+  `<span class="tg" style="${r.type==='疑似假貨'?'background:var(--red);color:#fff':''}">${r.type}</span>`,
+  `買家 ${r.b?'<b style="color:#15803D">✓</b>':'<b style="color:var(--amber)">⏳</b>'}　賣家 ${r.s?'<b style="color:#15803D">✓</b>':'<b style="color:var(--amber)">⏳</b>'}`,
+  `<span class="${r.urgent?'warnTxt':''}">${r.due}</span>`,
+  r.tab==='已判決'?`<button class="btn sm line" data-gdw="arb|${r.id}">檢視</button>`:`<button class="btn sm pri" data-gdw="arb|${r.id}">開啟仲裁</button>`],
+ acts:{'送出判決':{to:'已判決',check:()=>{if(!document.querySelector('input[name=arbv]:checked')){toast('請選擇判決結果');return false;}return true;},fx:r=>{const v=document.querySelector('input[name=arbv]:checked').value;r.due='今天判決：'+v;if(v.includes('賣家'))setTimeout(()=>toast('已同步建立「違約與賠償帳務」'),2300);},reason:true},'通知補件':{msg:'已通知未舉證的一方，48 小時內補件'}},
+ dw:r=>({w:'w760',h:dwHead('爭議仲裁｜'+r.id,`<span class="tg">${r.type}</span><span class="${r.urgent?'warnTxt':''}" style="font-size:12.5px">${r.due}</span>`)+`<div class="dw-b">
+  <div class="grid2"><div class="sect"><h4>買家主張與證據 ${r.b?'✓':'⏳'}</h4><div class="card" style="padding:12px;font-size:13px;line-height:1.7">${r.b?`「收到的錶帶刮痕跟照片不一樣，錶扣也比照片舊。」<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div class="doc" style="height:80px"><span>開箱影片</span></div><div class="doc" style="height:80px"><span>刮痕特寫</span></div></div>`:'<span style="color:var(--text-3)">尚未提交</span>'}</div></div>
+  <div class="sect"><h4>賣家主張與證據 ${r.s?'✓':'⏳'}</h4><div class="card" style="padding:12px;font-size:13px;line-height:1.7">${r.s?`「出貨前有拍照，刮痕在第 3 張照片有揭露。」<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div class="doc" style="height:80px"><span>上架照片 3</span></div><div class="doc" style="height:80px"><span>出貨照</span></div></div>`:'<span style="color:var(--text-3)">尚未提交</span>'}</div></div></div>
+  <div class="sect"><h4>平台鑑定報告</h4><dl class="kv"><dt>真偽</dt><dd style="color:#15803D">● 真品</dd><dt>成色</dt><dd>AB 級（申報為 A 級）</dd><dt>鑑定師備註</dt><dd>錶扣有輕微使用痕跡，上架照片未完整揭露</dd></dl></div>
+  <div class="sect"><h4>判決</h4><div class="verdict"><label><input type="radio" name="arbv" value="買家勝・全額退款（賣家責任）">買家勝・全額退款</label><label><input type="radio" name="arbv" value="部分退款 NT$ 12,000（賣家責任）">部分退款</label><label><input type="radio" name="arbv" value="賣家勝・照常撥款">賣家勝・照常撥款</label></div></div></div>`+
+  (r.tab==='已判決'?'':foot('arb',r.id,[['通知補件','line'],['送出判決','pri']]))})};
+
+/* ---------- 官方商城 › 官方上架模組 ---------- */
+GP.official={title:'官方上架模組',desc:'平台自營商品：寄賣、海外採購、平台收購的貨源統一在這裡上架',mod:'官方商城',
+ tabs:[['待上架草稿',7],['上架中',128],['已售出',342],['已下架',15]],
+ filters:`<label class="f-inp">🔍<input placeholder="商品名稱、SKU…"></label><select class="f-sel"><option>貨源：全部</option><option>委託寄賣</option><option>海外採購</option><option>平台收購</option></select>`,
+ cols:['商品','貨源','成本 vs. 售價','倉位／庫存','上架狀態','快捷操作'],
+ rows:[
+  {id:'OF-0931',tab:'待上架草稿',k:'bag',c:'#C9A36B',item:'Hermès Picotin 18 大象灰',src:'委託寄賣',cost:102000,price:120000,loc:'A-03-08'},
+  {id:'OF-0930',tab:'待上架草稿',k:'watch',c:'#B8973E',item:'Cartier Ballon Bleu 36',src:'海外採購',cost:118000,price:139000,loc:'A-保險櫃-05'},
+  {id:'OF-0928',tab:'待上架草稿',k:'bag',c:'#26272B',item:'Chanel Boy Bag 中號',src:'平台收購',cost:150000,price:178000,loc:'A-03-02'},
+  {id:'OF-0911',tab:'上架中',k:'bag',c:'#202A44',item:'Dior Saddle Oblique',src:'委託寄賣',cost:74400,price:88000,loc:'A-03-11'},
+  {id:'OF-0890',tab:'已售出',k:'watch',c:'#2A3F66',item:'Rolex Datejust 41',src:'委託寄賣',cost:323000,price:372000,loc:'—'}],
+ cell:r=>{const m=r.price-r.cost;return [`<div class="prodcell" style="min-width:0">${thumb(r.k,r.c,40)}<div><b>${r.item}</b><span class="sub2 mono">${r.id}</span></div></div>`,`<span class="tg" style="background:var(--blue-soft);color:var(--blue)">${r.src}</span>`,
+  `<span class="sub2 num" style="margin:0">成本 ${money(r.cost)}</span><span class="amt">${money(r.price)}</span> <span style="font-size:12px;color:#15803D">毛利 ${Math.round(m/r.price*100)}%</span>`,`<span class="mono">${r.loc}</span><span class="sub2">庫存 ${r.tab==='已售出'?0:1}</span>`,pillOf(r.tab==='上架中'?'上架':r.tab==='待上架草稿'?'待審核':r.tab==='已售出'?'已撥款':'已結案').replace('已撥款','已售出').replace('待審核','草稿').replace('已結案','已下架'),
+  r.tab==='待上架草稿'?btnQA('official',r.id,'發布上架','pri'):r.tab==='上架中'?btnQA('official',r.id,'下架','danger'):'—'];},
+ acts:{'發布上架':{to:'上架中',msg:'已發布到官方商城'},'下架':{to:'已下架',reason:true}}};
+
+/* ---------- 行銷流量 › 官方媒體輪播 ---------- */
+GP.banner={title:'官方媒體輪播',desc:'首頁與活動頁各版位 Banner 的排程、上下線與成效',mod:'行銷流量模組',
+ tabs:[['上線中',6],['排程中',4],['已下架',38]],
+ filters:`<select class="f-sel"><option>版位：全部</option><option>首頁主輪播</option><option>首頁中段</option><option>App 開屏</option><option>分類頁頂部</option></select>`,
+ cols:['版位與縮圖','標題／連結','期間','成效（曝光／點擊／CTR）','排序','快捷操作'],
+ rows:[
+  {id:'BN-031',tab:'上線中',pos:'首頁主輪播',col:'linear-gradient(120deg,#2E4880,#6D8BC9)',title:'週年慶 鑑定費全免',url:'/event/anniv',per:'11/25–12/08',imp:182400,clk:6930,ord:1},
+  {id:'BN-030',tab:'上線中',pos:'首頁主輪播',col:'linear-gradient(120deg,#6B4A2B,#C9A36B)',title:'Hermès 專區上新',url:'/brand/hermes',per:'11/20–12/20',imp:120800,clk:3020,ord:2},
+  {id:'BN-028',tab:'上線中',pos:'App 開屏',col:'linear-gradient(120deg,#1F6F4A,#7CC4A0)',title:'腕錶免運活動',url:'/event/watch',per:'11/15–12/15',imp:96000,clk:1150,ord:1},
+  {id:'BN-033',tab:'排程中',pos:'首頁主輪播',col:'linear-gradient(120deg,#7A1F2B,#D9707E)',title:'冬季精選',url:'/event/winter',per:'12/01–12/31',imp:0,clk:0,ord:3},
+  {id:'BN-020',tab:'已下架',pos:'首頁中段',col:'linear-gradient(120deg,#444,#999)',title:'雙 11 限時',url:'/event/1111',per:'11/01–11/12',imp:402000,clk:15200,ord:0}],
+ cell:r=>[`<div style="display:flex;gap:10px;align-items:center"><span class="bn" style="background:${r.col}">${r.title.slice(0,6)}</span><span>${r.pos}</span></div>`,`<b>${r.title}</b><span class="sub2 mono">${r.url}</span>`,r.per,
+  r.imp?`<span class="num">${r.imp.toLocaleString()} / ${r.clk.toLocaleString()}</span><span class="sub2" style="color:${r.clk/r.imp>0.03?'#15803D':'var(--text-3)'};font-weight:600">CTR ${(r.clk/r.imp*100).toFixed(1)}%</span>`:'<span style="color:var(--text-3)">尚未上線</span>',
+  r.ord?`<span class="num">#${r.ord}</span>`:'—',
+  r.tab==='上線中'?btnQA('banner',r.id,'下架','danger'):r.tab==='排程中'?btnQA('banner',r.id,'提前上線','pri'):btnQA('banner',r.id,'重新排程')],
+ acts:{'下架':{to:'已下架',reason:true},'提前上線':{to:'上線中',msg:'Banner 已上線，所有人立即看到'},'重新排程':{to:'排程中',msg:'已移到排程中，請設定新期間'}}};
+
+/* ---------- 行銷流量 › 數據看板 ---------- */
+V.dbPeriod='近 14 天';
+P.databoard=()=>{
+  const days=Array.from({length:14},(_,i)=>{const d=new Date(2026,10,17+i);return [`${d.getMonth()+1}/${d.getDate()}`,[42,38,51,47,60,72,68,55,49,63,81,95,88,76][i]];});
+  const mx=Math.max(...days.map(d=>d[1]));
+  return head('數據看板','流量、轉換與成交一頁看完',`<div class="seg" style="margin:0">${['今天','近 7 天','近 14 天','本月'].map(p=>`<button class="${V.dbPeriod===p?'on':''}" data-dbp="${p}">${p}</button>`).join('')}</div>`)+
+  `<div class="kpis" data-block="數據看板｜核心指標">${kpi(I.users||ICON.users,'var(--brand-soft)','var(--brand)','不重複訪客','184,320','較上期 ▲ 12%')}${kpi(I.bolt,'var(--green-soft)','var(--green)','下單轉換率','1.86%','較上期 ▲ 0.2%')}${kpi(I.cart,'var(--amber-soft)','var(--amber)','GMV','NT$ 8,860,000','14 天合計')}${kpi(I.money,'var(--blue-soft)','var(--blue)','客單價','NT$ 72,600','高價值訂單佔 18%')}</div>
+  <div class="card" style="margin-bottom:14px" data-block="數據看板｜每日 GMV"><div class="card-h">每日 GMV（萬元）</div><div class="chart">${days.map(d=>`<div class="col"><span class="v num">${d[1]}</span><i style="height:${d[1]/mx*150}px"></i><span>${d[0]}</span></div>`).join('')}</div></div>
+  <div class="grid2"><div class="card" data-block="數據看板｜熱門品牌"><div class="card-h">熱門品牌 TOP 5（成交額）</div><table class="tbl"><tbody>${[['Hermès',3120000,35],['Chanel',2480000,28],['Rolex',1860000,21],['Louis Vuitton',820000,9],['Cartier',580000,7]].map((b,i)=>`<tr><td style="width:24px" class="num">${i+1}</td><td><b>${b[0]}</b></td><td style="width:45%"><div class="sbar" style="width:100%"><i style="width:${b[2]/35*100}%;background:var(--brand)"></i></div></td><td class="r amt">${money(b[1])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card" data-block="數據看板｜流量來源"><div class="card-h">流量來源</div><table class="tbl"><tbody>${[['自然搜尋',38],['Instagram／Threads',24],['直接造訪',18],['LINE 官方帳號',12],['廣告投放',8]].map(s=>`<tr><td><b>${s[0]}</b></td><td style="width:55%"><div class="sbar" style="width:100%"><i style="width:${s[1]/38*100}%;background:var(--blue)"></i></div></td><td class="r num">${s[1]}%</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+/* ---------- 財務 › 違約與賠償帳務 ---------- */
+GP.comp={title:'違約與賠償帳務',desc:'假貨、退貨、物流遺失造成的賠償：先確認責任方，再從保證金扣款、向物流商求償或平台吸收',mod:'財務模組',
+ tabs:[['待確認責任',4],['待賠付／追償',6],['已結清',58]],red:['待確認責任'],
+ top:()=>`<div class="kpis" style="grid-template-columns:repeat(3,1fr)" data-block="賠償帳務｜摘要">${kpi(I.alert,'var(--red-soft)','var(--red)','本月賠付總額','NT$ 286,400','8 件')}${kpi(I.money,'var(--green-soft)','var(--green)','已追回金額','NT$ 198,000','追回率 69%')}${kpi(I.lock,'var(--amber-soft)','var(--amber)','平台吸收','NT$ 18,500','1 件物流遺失')}</div>`,
+ filters:`<select class="f-sel"><option>類型：全部</option><option>假貨</option><option>退貨</option><option>物流遺失</option></select><label class="f-inp">🔍<input placeholder="案件、訂單、賣家…"></label>`,
+ cols:['案件／來源','類型','責任方','賠償金額','處理方式','快捷操作'],
+ rows:[
+  {id:'CP-1130-008',src:'仲裁 DP-1130-011',tab:'待確認責任',type:'假貨',who:'賣家 xx 精品',amt:680000,how:'—'},
+  {id:'CP-1129-007',src:'倉儲 EX-1129-002',tab:'待確認責任',type:'物流遺失',who:'黑貓宅急便',amt:45000,how:'—'},
+  {id:'CP-1128-006',src:'退貨 OD202611060',tab:'待賠付／追償',type:'退貨',who:'賣家 個人賣家 0102',amt:12000,how:'賣家保證金扣款'},
+  {id:'CP-1127-004',src:'倉儲 EX-1127-001',tab:'待賠付／追償',type:'物流遺失',who:'新竹物流',amt:18500,how:'向物流商求償（理賠上限 NT$ 20,000）'},
+  {id:'CP-1120-001',src:'仲裁 DP-1118-003',tab:'已結清',type:'假貨',who:'賣家 會員 0331',amt:96000,how:'保證金扣款＋停權'}],
+ cell:r=>[`<span class="mono">${r.id}</span><span class="sub2">${r.src}</span>`,`<span class="tg" style="${r.type==='假貨'?'background:var(--red);color:#fff':r.type==='物流遺失'?'background:var(--amber-soft);color:var(--amber)':''}">${r.type}</span>`,r.who,`<span class="amt">${money(r.amt)}</span>`,r.how,
+  r.tab==='待確認責任'?btnQA('comp',r.id,'確認責任方','pri'):r.tab==='待賠付／追償'?btnQA('comp',r.id,'標記已結清','ok'):'—'],
+ acts:{'確認責任方':{to:'待賠付／追償',pick:['賣家保證金扣款','向物流商求償','平台吸收'],fx:(r,why)=>r.how=why.split('：')[0]},'標記已結清':{to:'已結清',reason:true}}};
+
+/* ---------- 財務 › 稅務與發票管理 ---------- */
+GP.tax={title:'稅務與發票管理',desc:'平台服務費、鑑定費電子發票開立、作廢折讓與異常重送',mod:'財務模組',
+ tabs:[['待開立',14],['已開立',2860],['作廢／折讓',12],['開立失敗',2]],red:['開立失敗'],
+ top:()=>`<div class="kpis" data-block="稅務｜本期摘要">${kpi(I.check,'var(--brand-soft)','var(--brand)','本期開立張數','2,860','11–12 月期')}${kpi(I.money,'var(--green-soft)','var(--green)','銷售額（未稅）','NT$ 2,185,900','服務費＋鑑定費')}${kpi(I.cart,'var(--amber-soft)','var(--amber)','銷項稅額 5%','NT$ 109,295','次期 1/15 前申報')}${kpi(I.alert,'var(--red-soft)','var(--red)','開立失敗','2 張','統編格式錯誤','warn')}</div>`,
+ filters:`<select class="f-sel"><option>發票類型：全部</option><option>成交服務費</option><option>鑑定費</option><option>寄賣抽成</option></select><label class="f-inp">🔍<input placeholder="發票號碼、訂單、統編…"></label><button class="btn line sm" data-toast="已匯出 401 申報明細（示意）">⬇ 匯出 401 申報明細</button>`,
+ cols:['發票號碼／訂單','類型','買受人','金額／稅額','狀態','快捷操作'],
+ rows:[
+  {id:'OD202611120',inv:'—',tab:'待開立',type:'成交服務費',buyer:'名品小舖（統編 8312****）',amt:18500},
+  {id:'OD202611118',inv:'—',tab:'待開立',type:'鑑定費',buyer:'會員 0209（手機條碼）',amt:399},
+  {id:'OD202611115',inv:'—',tab:'開立失敗',type:'成交服務費',buyer:'Lux 選物（統編 1234567）',amt:68000,err:'統編應為 8 碼'},
+  {id:'OD202611101',inv:'AB-12345678',tab:'已開立',type:'鑑定費',buyer:'李先生（雲端載具）',amt:399},
+  {id:'OD202611060',inv:'AB-12345601',tab:'作廢／折讓',type:'成交服務費',buyer:'個人賣家 0102',amt:21000,err:'訂單退款，已作廢'}],
+ cell:r=>{const tx=Math.round(r.amt/1.05*0.05);return [`<span class="mono">${r.inv}</span><span class="sub2 mono">${r.id}</span>`,`<span class="tg">${r.type}</span>`,r.buyer,`<span class="amt">${money(r.amt)}</span><span class="sub2 num">稅額 ${money(tx)}</span>`,
+  r.tab==='開立失敗'?`<span class="pill p-r">失敗</span><span class="sub2 warnTxt">${r.err}</span>`:r.tab==='作廢／折讓'?`<span class="pill p-n">已作廢</span><span class="sub2">${r.err}</span>`:pillOf(r.tab==='已開立'?'已同步':'待審核').replace('已同步','已開立').replace('待審核','待開立'),
+  r.tab==='待開立'?btnQA('tax',r.id,'開立發票','pri'):r.tab==='開立失敗'?btnQA('tax',r.id,'修正並重送','pri'):r.tab==='已開立'?btnQA('tax',r.id,'作廢／折讓','danger'):'—'];},
+ acts:{'開立發票':{to:'已開立',fx:r=>r.inv='AB-'+String(12345700+Math.floor(Math.random()*90)),msg:'電子發票已開立並上傳財政部'},'修正並重送':{to:'已開立',fx:r=>{r.inv='AB-'+String(12345800+Math.floor(Math.random()*90));r.buyer=r.buyer.replace('1234567','12345678');},msg:'已修正統編並重新開立'},'作廢／折讓':{to:'作廢／折讓',pick:['訂單取消','部分退款折讓','開立錯誤'],fx:(r,why)=>r.err=why}}};
+
+/* ---------- 信用風控 › 異常行為監控：加分類 ---------- */
+V.riskCat='全部';
+RISKS.forEach(r=>{r.cat=r.rule==='金流異常'?'資金異常':r.rule.includes('同 IP')?'交易異常':r.rule.includes('仿冒')?'交易異常':'交易異常';});
+RISKS.push({id:'R-1129-014',lv:'高',rule:'疑似洗錢',detail:'7 天內 5 筆高額買入後立即轉售、全額提領',obj:'會員 0477',score:90,st:'高風險警示',who:'風控 A',cat:'資金異常',hits:[['7 天高額交易','5 筆 / NT$ 1,860,000','門檻 ≥ 3 筆'],['購入到轉售','平均 1.5 天','門檻 < 3 天'],['提領比例','100%','門檻 > 90%']]});
+RISKS.push({id:'R-1129-013',lv:'中',rule:'跳單異常',detail:'聊聊 7 天內命中 LINE／匯款關鍵字 3 次',obj:'賣家 東京中古屋',score:74,st:'待審核',who:'風控 B',cat:'跳單異常',hits:[['關鍵字命中','3 次 / 7 天','門檻 ≥ 2'],['成交後取消','2 筆','疑似轉私下交易']]});
+
+/* ---------- 引擎 ---------- */
+Object.values(GP).forEach(c=>{c.base=Object.fromEntries(c.tabs);});
+function genPage(key){
+  const c=GP[key],tab=V.gTab[key]||c.tabs[0][0];
+  let rows=c.rows.filter(r=>r.tab===tab);if(c.sort)rows=[...rows].sort(c.sort);
+  return head(c.title,c.desc)+(c.top?c.top():'')+
+  `<div class="card" data-block="${c.title}｜列表">${tabsHtml(c.tabs.map(t=>t[0]),tab,c.base,'g:'+key,[c.tabs[0][0]].concat(c.red||[]))}
+   <div class="filters">${c.filters}</div>${c.batch?c.batch(rows):''}
+   <div class="tblwrap"><table class="tbl"><thead><tr>${c.cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+   ${rows.map(r=>`<tr class="${c.rowCls?c.rowCls(r):''}">${c.cell(r).map(td=>`<td>${td}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${c.cols.length}" class="empty">這個分頁目前沒有待處理項目 🎉</td></tr>`}
+   </tbody></table></div><div class="pager"><span>顯示 ${rows.length} 筆（共 ${(c.base[tab]||0).toLocaleString()} 筆）</span><div class="pg"><span>‹</span><span class="on">1</span><span>›</span></div></div></div>`;
+}
+Object.keys(GP).forEach(k=>{P[k]=()=>genPage(k);});
+function moveRow(c,r,to){c.base[r.tab]=Math.max(0,(c.base[r.tab]||0)-1);if(to!=='__done')c.base[to]=(c.base[to]||0)+1;r.tab=to;}
+function doQA(key,id,act){
+  const c=GP[key],r=c.rows.find(x=>x.id===id),a=c.acts[act];if(!a)return;
+  if(a.check&&!a.check(r))return;
+  const go=(why)=>{const from=r.tab;let to=a.to;
+    if(a.next){const L=c.tabs.map(t=>t[0]);to=L[Math.min(L.indexOf(from)+1,L.length-1)];}
+    if(a.fx)a.fx(r,why);if(to)moveRow(c,r,to);
+    audit(c.mod,act,id,to?`${from} → ${to==='__done'?'訂單系統':to}`:'—',why||'—');
+    closeDw();renderContent();toast(a.msg||`${act}：${id}，已寫入操作紀錄`);};
+  if(a.pick||a.reason)reasonModal(act,a.pick,go);else go();
+}
+function reasonModal(title,opts,cb){
+  window._rmcb=cb;
+  $('#modal').innerHTML=`<div class="mh">${title}</div><div class="mb">${opts?`<div class="chips" style="margin-bottom:10px">${opts.map((o,i)=>`<label class="chip rchip"><input type="radio" name="rmo" value="${o}" ${i===0?'checked':''} style="margin-right:4px">${o}</label>`).join('')}</div>`:''}
+   <textarea class="ta" id="rmText" placeholder="${opts?'補充說明（選填）':'處置理由（必填，寫入操作紀錄）'}"></textarea></div>
+   <div class="mf"><button class="btn line" data-rm="cancel">取消</button><button class="btn pri" data-rm="ok">確認</button></div>`;
+  window._rmNeed=!opts;$('#modal').classList.add('on');$('#ov').classList.add('on');setTimeout(()=>{const t=$('#rmText');if(t)t.focus();},50);
+}
+setInterval(()=>{document.querySelectorAll('.cd').forEach(el=>{const d=+el.dataset.end-Date.now();
+  if(d<=0){el.textContent='已結束';el.classList.remove('blink');return;}
+  const h=Math.floor(d/3600e3),m=Math.floor(d%3600e3/60e3),s=Math.floor(d%60e3/1e3);
+  el.innerHTML=`<b class="num">${h>=24?Math.floor(h/24)+' 天 '+(h%24)+' 時':`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}</b><span class="sub2">${el.dataset.label}</span>`;
+  el.classList.toggle('blink',d<3600e3&&el.dataset.label==='結標');});},1000);
+
+
+function wdBatch(a){
+  const sel=GP.withdraw.rows.filter(r=>V.wsel.has(r.id));
+  if(a==='mark'){const bad=sel.filter(r=>r.tab!=='銀行匯款處理中');if(bad.length){toast('只能標記「銀行匯款處理中」的單據；待審核的請先產生轉帳檔');return;}
+    sel.forEach(r=>{moveRow(GP.withdraw,r,'已完成撥款');audit('財務模組','標記已匯款',r.id,'銀行匯款處理中 → 已完成撥款','網銀已入帳');});V.wsel.clear();renderContent();toast(`已標記 ${sel.length} 筆完成撥款`);return;}
+  const bad=sel.filter(r=>r.tab!=='待審核撥款');if(bad.length){toast('已在處理中的單據不能重複產生轉帳檔');return;}
+  const tot=sel.reduce((s,r)=>s+r.amt-r.fee,0),acc=new Set(sel.map(r=>r.full)).size;
+  $('#modal').innerHTML=`<div class="mh">確認產生網銀整批轉帳檔</div><div class="mb">產生後這些提領單會鎖定為「銀行匯款處理中」，同一筆不會再被勾選，避免重複匯款。
+   <div class="confirm3"><div>總筆數<b>${sel.length}</b></div><div>實匯總額<b>${money(tot)}</b></div><div>帳戶數<b>${acc}</b></div></div>
+   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" class="cbx" id="okchk">我已核對總筆數、總金額、帳戶數</label></div>
+   <div class="mf"><button class="btn line" data-wm="cancel">取消</button><button class="btn pri" data-wm="ok">確認產生（TXT＋CSV）</button></div>`;
+  $('#modal').classList.add('on');$('#ov').classList.add('on');
+}
+function wdDo(){
+  const sel=GP.withdraw.rows.filter(r=>V.wsel.has(r.id)),batch='WB-20261128-0'+(Math.floor(Math.random()*8)+1),tot=sel.reduce((s,r)=>s+r.amt-r.fee,0);
+  const csv='提領單號,戶名,銀行帳號,實匯金額\n'+sel.map(r=>[r.id,r.name,r.full,r.amt-r.fee].join(',')).join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=batch+'.csv';a.click();}catch(e){}
+  sel.forEach(r=>{moveRow(GP.withdraw,r,'銀行匯款處理中');r.batch=batch;});
+  audit('財務模組','產生轉帳檔',batch,'待審核撥款 → 銀行匯款處理中',`${sel.length} 筆 / ${money(tot)}`);
+  V.wsel.clear();V.gTab.withdraw='銀行匯款處理中';closeDw();renderContent();toast(`已產生 ${batch}，${sel.length} 筆已鎖定`);
+}
+
+/* =====================================================================
+   渲染
+   ===================================================================== */
+function renderContent(){
+  const [g,it]=findI(S.cur.i);
+  const secOf=()=>{let s='';for(const x of S.groups){if(x.sec)s=x.sec;if(x.id===g.id)return s;}return '';};
+  $('#crumb').innerHTML=`管理後台 / ${esc(secOf())} / ${g.name===it.name?`<b>${esc(g.name)}</b>`:`${esc(g.name)} / <b>${esc(it.name)}</b>`}`;
+  const fn=P[it.p]||P.ph;
+  const c=$('#content');
+  c.innerHTML=fn(it.t);
+  const key=it.name;
+  S.addedBlocks.filter(b=>b.page===key).forEach(b=>{c.insertAdjacentHTML('beforeend',`<div class="added-block"><span class="t">新增區塊</span>${esc(b.text)}<button class="bx" data-rm="${b.id}">✕</button></div>`);});
+  c.insertAdjacentHTML('beforeend','<label class="page-add">＋<input id="addBlock" placeholder="想在這頁加什麼？輸入後按 Enter（例如：加一個「批次指派」按鈕）"></label>');
+  c.querySelectorAll('[data-block]').forEach(b=>{const k=b.dataset.block;if(S.blocks[k])b.classList.add('removed');
+    b.insertAdjacentHTML('beforeend',`<button class="bx" data-bk="${esc(k)}" title="${S.blocks[k]?'還原':'刪除此區塊'}">${S.blocks[k]?'↺':'✕'}</button>`);});
+}
+function summary(){
+  const del=[],add=[],ren=[],ord=[];
+  S.groups.forEach(g=>{if(g.sec)return;
+    if(g.added)add.push(`分類「${g.name}」`);else if(g.removed)del.push(`分類「${g.name}」（整組）`);
+    if(!g.added&&g.name!==g.orig)ren.push(`分類「${g.orig}」→「${g.name}」`);
+    g.items.forEach(i=>{if(i.added)add.push(`${g.name} › ${i.name}`);else if(i.removed)del.push(`${g.name} › ${i.name}`);
+      if(!i.added&&i.name!==i.orig)ren.push(`${g.name} › 「${i.orig}」→「${i.name}」`);});});
+  const base=JSON.parse(baseOrder).filter(x=>x!=='#');
+  const nowG=S.groups.filter(g=>!g.sec&&!g.added).map(g=>g.orig);
+  if(nowG.join()!==base.map(b=>b[0]).join())ord.push('分類順序：'+S.groups.filter(g=>!g.sec&&!g.removed).map(g=>g.name).join(' → '));
+  S.groups.forEach(g=>{if(g.sec)return;const b=base.find(x=>x[0]===g.orig);if(!b)return;const n=g.items.filter(i=>!i.added).map(i=>i.orig);
+    if(n.join()!==b[1].join())ord.push(`「${g.name}」：`+g.items.filter(i=>!i.removed).map(i=>i.name).join(' → '));});
+  const blk=Object.keys(S.blocks).filter(k=>S.blocks[k]).map(k=>'刪除區塊「'+k+'」');
+  S.addedBlocks.forEach(b=>blk.push(`新增（${b.page}）：${b.text}`));
+  return {del,add,ren,ord,blk};
+}
+function render(){
+  if(!findI(S.cur.i)[1]||!allowed(findI(S.cur.i)[0])){const g=S.groups.find(x=>x.name==='總覽')||S.groups.find(x=>!x.sec);S.cur={g:g.id,i:g.items[0].id};}
+  renderNav();renderContent();
+  const s=summary();$('#cnt').textContent=s.del.length+s.add.length+s.ren.length+s.ord.length+s.blk.length;
+  save();
+}
+
+/* =====================================================================
+   抽屜／彈窗
+   ===================================================================== */
+function openDw(o){const d=$('#dw');d.className='drawer '+(o.w||'');d.innerHTML=o.h;requestAnimationFrame(()=>{d.classList.add('on');$('#ov').classList.add('on');});}
+function closeDw(){$('#dw').classList.remove('on');$('#modal').classList.remove('on');$('#ov').classList.remove('on');}
+$('#ov').onclick=closeDw;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDw();});
+
+/* =====================================================================
+   事件：側欄
+   ===================================================================== */
+function move(arr,obj,d){const i=arr.indexOf(obj);let j=i+d;while(arr[j]&&arr[j].sec!==undefined&&arr===S.groups)j+=d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
+$('#nav').addEventListener('click',e=>{
+  if(e.target.closest('.addbox'))return;
+  const eb=e.target.closest('.eb');
+  if(eb){e.stopPropagation();const {act,k,id}=eb.dataset;
+    if(k==='g'){const g=findG(id);if(act==='toggle'){if(g.added)S.groups.splice(S.groups.indexOf(g),1);else g.removed=!g.removed;}else move(S.groups,g,act==='up'?-1:1);}
+    else{const [g,it]=findI(id);if(act==='toggle'){if(it.added)g.items.splice(g.items.indexOf(it),1);else it.removed=!it.removed;}else move(g.items,it,act==='up'?-1:1);}
+    render();return;}
+  if(e.target.closest('[contenteditable="true"]'))return;
+  const it=e.target.closest('.it');
+  if(it){const [g,i]=findI(it.dataset.i);if(i.removed)return;S.cur={g:g.id,i:i.id};closeDw();render();window.scrollTo(0,0);return;}
+  const row=e.target.closest('.grp-row');
+  if(row){const g=findG(row.dataset.g);if(g.removed)return;
+    if(S.mini){S.mini=false;g.open=true;render();return;}
+    const first=g.items.find(i=>!i.removed);
+    if(S.cur.g!==g.id&&first){S.cur={g:g.id,i:first.id};solo(g);}else g.open=!g.open;
+    closeDw();render();}
+});
+$('#nav').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;
+  const inp=e.target,v=inp.value.trim();if(!v)return;
+  if(inp.id==='addGrp')S.groups.push({id:'g'+(uid++),name:v,orig:v,icon:'dot',b:0,open:true,removed:false,added:true,items:[{id:'i'+(uid++),name:v,orig:v,p:'ph',t:'',removed:false,added:true}]});
+  else{const g=findG(inp.dataset.add);g.items.push({id:'i'+(uid++),name:v,orig:v,p:'ph',t:'',removed:false,added:true});g.open=true;}
+  render();const again=inp.id==='addGrp'?$('#addGrp'):document.querySelector(`[data-add="${inp.dataset.add}"]`);if(again)again.focus();toast('已新增「'+v+'」');
+});
+$('#nav').addEventListener('dblclick',e=>{
+  const nm=e.target.closest('[data-rename]');if(!nm)return;
+  nm.contentEditable='true';nm.focus();const r=document.createRange();r.selectNodeContents(nm);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  nm.addEventListener('blur',()=>{nm.contentEditable='false';const v=nm.textContent.trim();
+    if(v){if(nm.dataset.rename==='g')findG(nm.dataset.id).name=v;else findI(nm.dataset.id)[1].name=v;}render();},{once:true});
+  nm.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();nm.blur();}});
+});
+$('#collapse').onclick=()=>{S.mini=!S.mini;render();};
+$('#role').innerHTML=Object.keys(ROLES).map(r=>`<option ${r===S.role?'selected':''}>${r}</option>`).join('');
+$('#role').onchange=e=>{S.role=e.target.value;closeDw();render();toast('已切換為「'+S.role+'」視角，選單依權限顯示');};
+$('#bell').onclick=()=>toast('通知中心：5 則新通知（示意）');
+$('#qs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())toast('全站搜尋「'+e.target.value.trim()+'」（示意）');});
+
+/* =====================================================================
+   事件：主內容（委派）
+   ===================================================================== */
+const C=$('#content');
+C.addEventListener('click',e=>{
+  const t=e.target;
+  const bx=t.closest('.bx');
+  if(bx){if(bx.dataset.rm){S.addedBlocks=S.addedBlocks.filter(b=>b.id!==bx.dataset.rm);}else{const k=bx.dataset.bk;S.blocks[k]=!S.blocks[k];if(!S.blocks[k])delete S.blocks[k];}render();return;}
+  const gdw=t.closest('[data-gdw]');if(gdw){const [k,id]=gdw.dataset.gdw.split('|');openDw(GP[k].dw(GP[k].rows.find(r=>r.id===id)));return;}
+  const qa=t.closest('[data-qa]');if(qa){const [k,id,a]=qa.dataset.qa.split('|');doQA(k,id,a);return;}
+  const ws=t.closest('[data-wsel]');if(ws){ws.checked?V.wsel.add(ws.dataset.wsel):V.wsel.delete(ws.dataset.wsel);renderContent();return;}
+  const wd=t.closest('[data-wd]');if(wd){wdBatch(wd.dataset.wd);return;}
+  const dc=t.closest('[data-decode]');if(dc){const r=GP.withdraw.rows.find(x=>x.id===dc.dataset.decode);audit('財務模組','檢視個資明碼',r.id,'—','核對收款帳號');toast(`${r.name}：${r.bank} ${r.full}（已記錄檢視）`);return;}
+  const tk=t.closest('[data-trk]');if(tk){toast(tk.dataset.trk+'：已到達台灣桃園轉運中心（示意）');return;}
+  const tt=t.closest('[data-toast]');if(tt){toast(tt.dataset.toast);return;}
+  const ft=t.closest('[data-flowtab]');if(ft){V.gTab.trade=ft.dataset.flowtab;renderContent();return;}
+  const dbp=t.closest('[data-dbp]');if(dbp){V.dbPeriod=dbp.dataset.dbp;renderContent();return;}
+  const rc=t.closest('[data-rcat]');if(rc){V.riskCat=rc.dataset.rcat;renderContent();return;}
+  const frp=t.closest('[data-frp]');if(frp){V.frPeriod=frp.dataset.frp;renderContent();return;}
+  const go=t.closest('[data-go]');
+  if(go){const p=go.dataset.go,ts=go.dataset.tabset;
+    if(p==='cs')V.csTab=ts;if(p==='orders')V.ordTab=ts;if(p==='fin')V.finTab=ts;if(p==='risk')V.riskTab=ts;
+    if(p==='prod'||p==='sys'||p==='mem')goPage(p,ts);else goPage(p);return;}
+  const tab=t.closest('[data-tab]');
+  if(tab){const v=tab.dataset.v;if(tab.dataset.tab.startsWith('g:')){V.gTab[tab.dataset.tab.slice(2)]=v;renderContent();return;}({cs:()=>V.csTab=v,risk:()=>V.riskTab=v,ord:()=>V.ordTab=v,fin:()=>{V.finTab=v;}})[tab.dataset.tab]();renderContent();return;}
+  const sub=t.closest('[data-sub]');
+  if(sub){goPage(sub.dataset.sub,sub.dataset.v);return;}
+  const op=t.closest('[data-open]');
+  if(op){const id=op.dataset.id;openDw({cs:dwCs,risk:dwRisk,auth:dwAuth,set:dwSet,mem:dwMem}[op.dataset.open](id));return;}
+  const cp=t.closest('[data-copy]');
+  if(cp){const v=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('已複製 '+v)).catch(()=>toast('已複製 '+v));return;}
+  const pr=t.closest('[data-print]');if(pr){toast('已送出入庫條碼列印：'+pr.dataset.print+'（示意）');return;}
+  const sw=t.closest('[data-sw]');if(sw){sw.classList.toggle('on');return;}
+  const pon=t.closest('[data-pon]');if(pon){const p=PRODUCTS[+pon.dataset.pon];p.on=!p.on;audit('官方商城',p.on?'上架':'下架',p.sku,p.on?'下架 → 上架':'上架 → 下架','手動切換');renderContent();toast(`${p.sku} 已${p.on?'上架':'下架'}，已記錄`);return;}
+
+  /* 客服時段 */
+  const day=t.closest('[data-day]');
+  if(day){const w=+day.dataset.day,H=V.hours,isW=H.work.includes(w);
+    if(day.dataset.kind==='work'){isW?H.work=H.work.filter(x=>x!==w):H.work.push(w);}
+    else{isW?H.work=H.work.filter(x=>x!==w):H.work.push(w);}
+    renderContent();return;}
+  const hd=t.closest('[data-holdel]');if(hd){V.hours.holidays.splice(+hd.dataset.holdel,1);renderContent();return;}
+  if(t.closest('[data-holadd]')){const d=$('#holDate').value,n=$('#holName').value.trim();if(!d){toast('請選擇日期');return;}
+    V.hours.holidays.push([d.replaceAll('-','/'),n||'休假']);V.hours.holidays.sort((a,b)=>a[0].localeCompare(b[0]));renderContent();return;}
+  const vb=t.closest('[data-var]');if(vb){const ta=$('#offMsg'),p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+vb.dataset.var+ta.value.slice(ta.selectionEnd??p);V.hours.msg=ta.value;renderContent();const n=$('#offMsg');n.focus();n.setSelectionRange(p+vb.dataset.var.length,p+vb.dataset.var.length);return;}
+  const hb=t.closest('[data-hours]');
+  if(hb){if(hb.dataset.hours==='reset'){if(!confirm('還原成預設的服務時段與訊息？'))return;V.hours.work=[1,2,3,4,5];V.hours.start='10:00';V.hours.end='19:00';V.hours.lunch=false;V.hours.msg='{客人}您好，客服服務時間為{服務時間}，目前為非服務時段。我們會在{下次上線}盡快回覆您。急件請先在訂單頁留言，謝謝！';renderContent();return;}
+    if([...V.hours.msg].length>300){toast('離線訊息超過 300 字');return;}
+    if(!V.hours.work.length){toast('至少要有一個工作日');return;}
+    const H=V.hours;audit('客服模組','客服時段變更','客服時段與離線回覆',`${hoursInfo().svc}${H.msg.trim()?'':'・離線回覆關閉'}`,`休息日：${[0,1,2,3,4,5,6].filter(w=>!H.work.includes(w)).map(w=>DAYS[w]).join('、')||'無'}`);toast('已儲存，並寫入操作紀錄');return;}
+  /* 金流 */
+  const sel=t.closest('[data-sel]');if(sel){const no=sel.dataset.sel;sel.checked?V.sel.add(no):V.sel.delete(no);renderContent();return;}
+  if(t.closest('[data-selall]')){const on=t.checked;SETTLES.filter(s=>s.pay===V.finTab&&s.pay==='可撥款'&&s.recon==='已平帳').forEach(s=>on?V.sel.add(s.no):V.sel.delete(s.no));renderContent();return;}
+  const fin=t.closest('[data-fin]');
+  if(fin){const a=fin.dataset.fin,s=SETTLES.find(x=>x.no===fin.dataset.id);
+    if(a==='file'){payoutModal();return;}
+    if(a==='review'){toast(`已批次審核 ${V.sel.size} 筆`);audit('財務模組','批次審核',[...V.sel].join('、'),'—','—');return;}
+    if(a==='mark'){toast('請先產生轉帳檔，避免未匯款就標記已撥款');return;}
+    if(a==='export'){toast('已匯出對帳報表（示意）');return;}
+    if(a==='freeze'){const r=prompt('凍結撥款原因（必填）：');if(!r)return;audit('財務模組','凍結撥款',s.no,s.pay+' → 凍結中',r);s.pay='凍結中';V.sel.delete(s.no);renderContent();toast(s.no+' 已凍結並記錄');return;}
+    if(a==='unfreeze'){const r=prompt('解除凍結原因（必填）：');if(!r)return;audit('財務模組','解除凍結',s.no,'凍結中 → 可撥款',r);s.pay='可撥款';renderContent();toast(s.no+' 已解除凍結');return;}
+  }
+  /* 匯入 */
+  const imp=t.closest('[data-imp]');
+  if(imp){const a=imp.dataset.imp;
+    if(a==='upload'){V.impMode=(C.querySelector('input[name=mode]:checked')||{}).value||'new';V.imp=1;}
+    if(a==='back'||a==='again')V.imp=0;
+    if(a==='run'){V.imp=2;audit('官方商城','批量匯入','IMP-1128-01','—','新增 123 筆、略過 5 筆');}
+    if(a==='errfile'){toast('已下載錯誤明細報表（示意）');return;}
+    renderContent();return;}
+  /* RBAC */
+  const rb=t.closest('[data-rb]');if(rb){V.rbRole=rb.dataset.rb;renderContent();return;}
+  const pm=t.closest('[data-perm]');if(pm){const [m,i]=pm.dataset.perm.split('|');RB[V.rbRole][m][+i]=pm.checked;audit('系統設定','權限變更','角色：'+V.rbRole,`${m} ${pm.checked?'+':'−'}${RB_PERMS[+i]}`,'—');toast(`已${pm.checked?'開啟':'關閉'}「${V.rbRole}・${m}・${RB_PERMS[+i]}」，已記錄`);return;}
+  if(t.closest('[data-rules]')){audit('系統設定','規則變更','業務規則與 SLA','—','—');toast('規則已儲存，已記錄');return;}
+});
+C.addEventListener('input',e=>{
+  if(e.target.id==='offMsg'){V.hours.msg=e.target.value;const n=[...e.target.value].length,c=$('#offCnt');c.textContent=n+' / 300';c.classList.toggle('over',n>300);const pv=$('#offPrev');if(pv&&e.target.value.trim()){pv.innerHTML=renderMsg();}else if(pv||e.target.value.trim()){const pos=e.target.selectionStart;renderContent();const m=$('#offMsg');m.focus();m.setSelectionRange(pos,pos);}return;}
+  if(e.target.id==='auditQ'){V.auditQ=e.target.value;const pos=e.target.selectionStart;renderContent();const n=$('#auditQ');n.focus();n.setSelectionRange(pos,pos);}});
+C.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.h;if(!k)return;
+  V.hours[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;renderContent();});
+C.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.target.id!=='addBlock')return;
+  const v=e.target.value.trim();if(!v)return;
+  S.addedBlocks.push({id:'b'+(uid++),page:findI(S.cur.i)[1].name,text:v});render();$('#addBlock').focus();toast('已新增區塊');
+});
+
+/* =====================================================================
+   事件：抽屜／彈窗
+   ===================================================================== */
+$('#dw').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-close]')){closeDw();return;}
+  const qa=t.closest('[data-qa]');if(qa){const [k,id,a]=qa.dataset.qa.split('|');doQA(k,id,a);return;}
+  const tpl=t.closest('[data-tpl]');if(tpl){const r=$('#reply');r.value=tpl.dataset.tpl;r.focus();return;}
+  const cs=t.closest('[data-cs]');
+  if(cs){const tk=TICKETS.find(x=>x.id===cs.dataset.id),a=cs.dataset.cs;
+    if(a==='send'){if(tk.st==='待首次回覆')tk.st='處理中';toast('已送出回覆');}
+    if(a==='transfer'){audit('客服模組','轉派',tk.id,'客服 → '+cs.dataset.v,'—');toast('已轉派給「'+cs.dataset.v+'」並留下內部備註');}
+    if(a==='escalate'){audit('客服模組','升級爭議',tk.id,tk.st+' → 爭議升級中','—');tk.st='爭議升級中';}
+    if(a==='close'){audit('客服模組','結案',tk.id,tk.st+' → 已結案','—');tk.st='已結案';toast('已結案');}
+    closeDw();renderContent();return;}
+  const rk=t.closest('[data-risk]');
+  if(rk){const r=RISKS.find(x=>x.id===rk.dataset.id),reason=$('#reason').value.trim(),a=rk.dataset.risk;
+    if(!reason){toast('請先填寫處置理由');$('#reason').focus();return;}
+    const to={'放行':'已放行','要求補件':'待補件','下架商品':'已攔截／凍結','凍結帳號':'已攔截／凍結','暫停撥款':'已攔截／凍結'}[a];
+    audit('信用風控模組',a,r.id,r.st+' → '+to,reason);r.st=to;V.riskTab=to;closeDw();renderContent();toast(`已${a}，已寫入操作紀錄`);return;}
+  const up=t.closest('[data-up]');if(up){up.classList.add('done');up.innerHTML='✓<br>'+up.textContent.replace('＋','').trim();return;}
+  const tri=t.closest('.tri button');if(tri){tri.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));tri.classList.add('on');return;}
+  const au=t.closest('[data-auth]');
+  if(au){const o=ORDERS.find(x=>x.no===au.dataset.id);
+    if(au.dataset.auth==='draft'){toast('草稿已儲存');return;}
+    const vd=(document.querySelector('input[name=vd]:checked')||{}).value,note=$('#authNote').value.trim();
+    if(!vd){toast('請選擇鑑定結論');return;}if(!note){toast('內部鑑定備註為必填');$('#authNote').focus();return;}
+    const to={'鑑定通過':'鑑定通過待出貨','真品但有未揭露瑕疵需買家確認':'待買家確認瑕疵','鑑定不通過':'鑑定不通過退回'}[vd];
+    audit('訂單系統','鑑定判定',o.no,o.st+' → '+to,note);o.st=to;o.stay=0;closeDw();renderContent();toast('判定已送出：'+to);return;}
+  const ms=t.closest('[data-memsave]');
+  if(ms){const m=MEMBERS.find(x=>x.id===ms.dataset.memsave),st=$('#memSt').value,r=$('#memReason').value.trim();
+    if(!r){toast('請填寫調整原因');return;}audit('會員資料模組','帳號狀態調整',m.id,m.st+' → '+st,r);m.st=st;closeDw();renderContent();toast('已更新並記錄');return;}
+});
+$('#dw').addEventListener('input',e=>{if(e.target.id==='cPrice')$('#cCalc').innerHTML=calcConsign(e.target.value);});
+$('#modal').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){if(rm.dataset.rm==='cancel'){$('#modal').classList.remove('on');if(!$('#dw').classList.contains('on'))$('#ov').classList.remove('on');return;}
+    const o=document.querySelector('input[name=rmo]:checked'),tx=$('#rmText').value.trim();
+    if(window._rmNeed&&!tx){toast('請填寫理由');$('#rmText').focus();return;}
+    const why=[o?o.value:'',tx].filter(Boolean).join('：');$('#modal').classList.remove('on');window._rmcb(why);return;}
+  const wm=e.target.closest('[data-wm]');
+  if(wm){if(wm.dataset.wm==='cancel'){closeDw();return;}if(!$('#okchk').checked){toast('請先勾選「我已核對」');return;}wdDo();return;}
+  const b=e.target.closest('[data-modal]');if(!b)return;
+  if(b.dataset.modal==='cancel'){closeDw();return;}
+  if(!$('#okchk').checked){toast('請先勾選「我已核對」');return;}
+  const batch='PB-20261128-0'+(Math.floor(Math.random()*8)+1),rows=SETTLES.filter(s=>V.sel.has(s.no)),total=rows.reduce((a,s)=>a+s.net,0);
+  const csv='結算單號,賣家,帳戶,金額\n'+rows.map(s=>[s.no,s.seller,s.acct,s.net].join(',')).join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=batch+'.csv';a.click();}catch(err){}
+  rows.forEach(s=>{s.pay='撥款處理中';s.batch=batch;});
+  audit('財務模組','產生轉帳檔',batch,'可撥款 → 撥款處理中',`${rows.length} 筆 / ${money(total)}`);
+  V.sel.clear();V.finTab='撥款處理中';closeDw();renderContent();toast(`已產生 ${batch}.csv，${rows.length} 筆單據已鎖定`);
+});
+
+/* =====================================================================
+   決議清單
+   ===================================================================== */
+$('#openSum').onclick=()=>{
+  const s=summary();
+  const sec=(t,c,arr)=>`<h4><i style="background:${c}"></i>${t}（${arr.length}）</h4>`+(arr.length?'<ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div style="color:var(--text-3);margin-left:14px">無</div>');
+  openDw({w:'w420 sumdw',h:`<div class="dw-h"><b>決議清單</b><button class="x" data-close>✕</button></div><div class="dw-b"><div style="color:var(--text-3);font-size:12px">左側選單與各頁區塊的所有改動，會議後可直接複製給工程。</div>
+   ${sec('刪除','var(--red)',s.del)}${sec('新增','var(--green)',s.add)}${sec('改名','var(--brand)',s.ren)}${sec('排序調整','var(--amber)',s.ord)}${sec('頁面區塊','var(--red)',s.blk)}</div>
+   <div class="dw-f" style="display:flex;gap:8px"><button class="btn pri" id="copySum">複製文字</button><button class="btn line" id="resetAll">全部還原</button></div>`});
+  setTimeout(()=>{
+    $('#copySum').onclick=()=>{const d=new Date();
+      const txt=`【GOGOSELL 後台原型 決議】${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}\n`+[['刪除',s.del],['新增',s.add],['改名',s.ren],['排序調整',s.ord],['頁面區塊',s.blk]].map(([t,a])=>`\n■ ${t}（${a.length}）\n`+(a.length?a.map(x=>'・'+x).join('\n'):'・無')).join('\n');
+      const ok=()=>toast('已複製，可貼到 LINE / Email');
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(()=>fb(txt,ok));else fb(txt,ok);};
+    $('#resetAll').onclick=()=>{if(!confirm('確定把選單與區塊全部還原？'))return;S.groups=fresh();S.blocks={};S.addedBlocks=[];S.cur=null;const g=S.groups.find(x=>x.name==='總覽');S.cur={g:g.id,i:g.items[0].id};closeDw();render();toast('已全部還原');};
+  },0);
+};
+function fb(t,ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){toast('無法自動複製，請手動選取');}ta.remove();}
+
+render();
+</script>
+</body>
+</html>
